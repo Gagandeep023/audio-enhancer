@@ -188,6 +188,7 @@ export default function App() {
                 preset={session.preset}
                 disabled={busy}
                 rumble={session.rumble}
+                autoStrength={session.autoStrength}
                 onPreset={session.applyPreset}
                 onChange={session.setOption}
               />

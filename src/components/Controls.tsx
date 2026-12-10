@@ -13,6 +13,8 @@ interface ControlsProps {
   disabled: boolean;
   /** Set when the filter was raised automatically on load. */
   rumble: RumbleSuggestion | null;
+  /** Set when the blend was pushed past the preset for a loud background. */
+  autoStrength: { from: number; to: number } | null;
   onPreset: (name: PresetName) => void;
   onChange: <K extends keyof RenderOptions>(key: K, value: RenderOptions[K]) => void;
 }
@@ -94,6 +96,7 @@ export function Controls({
   preset,
   disabled,
   rumble,
+  autoStrength,
   onPreset,
   onChange,
 }: ControlsProps) {
@@ -135,6 +138,19 @@ export function Controls({
             note="Blends the denoised signal against your original. Full strength is the quietest; backing off keeps more of the room and sounds less processed."
             onChange={(value) => onChange('strength', value)}
           />
+
+          {autoStrength !== null && (
+            <p className={styles.auto}>
+              A preset normally keeps{' '}
+              <strong>{Math.round((1 - autoStrength.from) * 100)}%</strong> of
+              the original so the result does not sound processed. The
+              background here is loud enough that the same{' '}
+              {Math.round((1 - autoStrength.from) * 100)}% would still be
+              audible on its own, so the blend was pushed to{' '}
+              <strong>{Math.round(autoStrength.to * 100)}%</strong>. Pull it
+              back if the voice sounds over-processed.
+            </p>
+          )}
 
           <Slider
             label="Rumble filter"

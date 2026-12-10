@@ -4,8 +4,10 @@ import { SAMPLE_RATE } from './constants';
 import {
   PROFILE_MAX_FRAMES,
   PROFILE_N_FFT,
+  STRENGTH_QUIET_DBFS,
   describeNoise,
   estimateNoiseProfile,
+  suggestStrength,
 } from './noiseprofile';
 
 const SECONDS = 8;
@@ -248,5 +250,43 @@ describe('describeNoise', () => {
     const loud = report(mix(speech(), heavy));
     const light = report(speech());
     expect(loud.levelDb).toBeGreaterThan(light.levelDb + 12);
+  });
+});
+
+describe('suggestStrength', () => {
+  const at = (levelDb: number) =>
+    suggestStrength({ levelDb } as never, 0.9);
+
+  it('leaves a quiet background on the preset blend', () => {
+    expect(at(-70)).toBe(0.9);
+    expect(at(STRENGTH_QUIET_DBFS)).toBe(0.9);
+  });
+
+  it('gives up the untouched tenth when the noise is louder than the voice', () => {
+    // The traffic recording measured -13.4 dBFS.
+    expect(at(-13.4)).toBe(1);
+  });
+
+  it('ramps rather than stepping', () => {
+    const a = at(-45);
+    const b = at(-40);
+    expect(b).toBeGreaterThan(a);
+    expect(a).toBeGreaterThan(0.9);
+    expect(b).toBeLessThan(1);
+  });
+
+  it('never drops below what the preset asked for', () => {
+    expect(suggestStrength({ levelDb: -13 } as never, 1)).toBe(1);
+    expect(suggestStrength({ levelDb: -70 } as never, 1)).toBe(1);
+    expect(suggestStrength({ levelDb: -30 } as never, 0.5)).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it('never exceeds full strength', () => {
+    expect(at(0)).toBe(1);
+    expect(at(40)).toBe(1);
+  });
+
+  it('survives a silent file reporting -Infinity', () => {
+    expect(at(-Infinity)).toBe(0.9);
   });
 });

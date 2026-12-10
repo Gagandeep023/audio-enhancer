@@ -376,3 +376,44 @@ export function describeNoise(profile: NoiseProfile): NoiseReport {
     highTiltDb,
   };
 }
+
+/**
+ * Noise quiet enough that the preset's own blend is the right one.
+ *
+ * Below this the 10% of the original that `strength` keeps is inaudible, and
+ * keeping it is what stops a clean recording sounding processed.
+ */
+export const STRENGTH_QUIET_DBFS = -50;
+/** Noise bad enough that none of the original is worth keeping. */
+export const STRENGTH_FULL_DBFS = -25;
+
+/**
+ * How far to push the denoise blend for a measured background.
+ *
+ * The presets keep a little of the original deliberately: `strength` 0.9
+ * means the output is nine parts denoised to one part untouched, which
+ * leaves some room tone and avoids the over-processed, underwater sound that
+ * full suppression gives. That is the right trade on an ordinary recording.
+ *
+ * It is the wrong trade when the noise is louder than the voice. One part in
+ * ten is only 20 dB down, so a background at -13 dBFS still arrives at -33,
+ * and on the traffic recording that single tenth *was* the noise anyone
+ * could still hear: at 0.9 the gaps measured -35.5 dBFS and the noise under
+ * the speech -24.9, while at 1.0 the same file came back at -79.5 and -50.9.
+ * Twenty-six dB of the complaint was one preset constant.
+ *
+ * So the blend follows the measurement, the way the rumble filter does.
+ * Ordinary recordings keep their tenth; a recording drowning in noise gives
+ * it up, because there is nothing in it worth keeping.
+ */
+export function suggestStrength(noise: NoiseReport, baseStrength: number): number {
+  const { levelDb } = noise;
+  if (!Number.isFinite(levelDb) || levelDb <= STRENGTH_QUIET_DBFS) return baseStrength;
+  const reach = Math.min(
+    1,
+    (levelDb - STRENGTH_QUIET_DBFS) / (STRENGTH_FULL_DBFS - STRENGTH_QUIET_DBFS),
+  );
+  const suggested = baseStrength + (1 - baseStrength) * reach;
+  // Never below what the preset asked for: this may only push harder.
+  return Math.max(baseStrength, Math.min(1, suggested));
+}

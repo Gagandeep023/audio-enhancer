@@ -15,6 +15,7 @@ import {
   type RumbleSuggestion,
   SAMPLE_RATE,
   suggestRumbleFilter,
+  suggestStrength,
 } from '@gagandeep023/audio-enhancer';
 
 import {
@@ -98,6 +99,11 @@ export interface AudioSession {
    * when the clip is too short to measure.
    */
   noise: NoiseReport | null;
+  /**
+   * The denoise blend chosen for the measured background, when it was pushed
+   * past what the preset asked for. Null when the preset's own was kept.
+   */
+  autoStrength: { from: number; to: number } | null;
   peaksBefore: Peaks | null;
   peaksAfter: Peaks | null;
   vad: Float32Array | null;
@@ -156,6 +162,9 @@ export function useAudioSession(): AudioSession {
   const [stats, setStats] = useState<RenderStats | null>(null);
   const [rumble, setRumble] = useState<RumbleSuggestion | null>(null);
   const [noise, setNoise] = useState<NoiseReport | null>(null);
+  const [autoStrength, setAutoStrength] = useState<{ from: number; to: number } | null>(
+    null,
+  );
   const [peaksBefore, setPeaksBefore] = useState<Peaks | null>(null);
   const [peaksAfter, setPeaksAfter] = useState<Peaks | null>(null);
   const [vad, setVad] = useState<Float32Array | null>(null);
@@ -274,6 +283,7 @@ export function useAudioSession(): AudioSession {
     setStats(null);
     setRumble(null);
     setNoise(null);
+    setAutoStrength(null);
     setPeaksBefore(null);
     setPeaksAfter(null);
     setVad(null);
@@ -388,14 +398,32 @@ export function useAudioSession(): AudioSession {
 
         const suggestion = suggestRumbleFilter(result.tiltDb, options.highPassHz);
         setRumble(suggestion.applies ? suggestion : null);
-        const tuned: RenderOptions = suggestion.applies
-          ? {
-              ...options,
-              highPassHz: suggestion.highPassHz,
-              highPassOrder: suggestion.highPassOrder,
-            }
-          : options;
-        if (suggestion.applies) setOptions(tuned);
+
+        /**
+         * The second half of the same idea. A preset keeps a tenth of the
+         * original on purpose, which is what stops a clean recording
+         * sounding processed, but a tenth of a background louder than the
+         * voice is still louder than the voice. On the traffic recording
+         * that one constant was 26 dB of the noise left under the speech.
+         */
+        const strength = result.noise
+          ? suggestStrength(result.noise, options.strength)
+          : options.strength;
+
+        const tuned: RenderOptions = {
+          ...options,
+          strength,
+          ...(suggestion.applies
+            ? {
+                highPassHz: suggestion.highPassHz,
+                highPassOrder: suggestion.highPassOrder,
+              }
+            : {}),
+        };
+        setAutoStrength(
+          strength > options.strength ? { from: options.strength, to: strength } : null,
+        );
+        if (suggestion.applies || strength !== options.strength) setOptions(tuned);
 
         setStatus('rendering');
         setProgress({ label: 'Enhancing', fraction: null });
@@ -417,6 +445,7 @@ export function useAudioSession(): AudioSession {
       // Once the filter is moved by hand the note explaining the automatic
       // choice no longer describes what is on screen.
       if (key === 'highPassHz' || key === 'highPassOrder') setRumble(null);
+      if (key === 'strength') setAutoStrength(null);
       setOptions((current) => ({ ...current, [key]: value }));
     },
     [],
@@ -428,21 +457,23 @@ export function useAudioSession(): AudioSession {
       // A preset's corner is a floor, not a verdict: picking one on a
       // rumble-heavy recording must not drop the filter back under the
       // noise. `original` is the exception, since bypass means bypass.
+      const auto = name !== 'original';
       const suggestion =
-        rumble && name !== 'original'
-          ? suggestRumbleFilter(rumble.tiltDb, preset.highPassHz)
-          : null;
-      setOptions(
-        suggestion?.applies
+        auto && rumble ? suggestRumbleFilter(rumble.tiltDb, preset.highPassHz) : null;
+      const strength =
+        auto && noise ? suggestStrength(noise, preset.strength) : preset.strength;
+      setOptions({
+        ...preset,
+        strength,
+        ...(suggestion?.applies
           ? {
-              ...preset,
               highPassHz: suggestion.highPassHz,
               highPassOrder: suggestion.highPassOrder,
             }
-          : { ...preset },
-      );
+          : {}),
+      });
     },
-    [rumble],
+    [noise, rumble],
   );
 
   const setSide = useCallback(
@@ -567,6 +598,7 @@ export function useAudioSession(): AudioSession {
     stats,
     rumble,
     noise,
+    autoStrength,
     peaksBefore,
     peaksAfter,
     vad,
