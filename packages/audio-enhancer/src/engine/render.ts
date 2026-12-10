@@ -84,8 +84,9 @@ export function render(
   });
 
   if (options.bassDb) {
+    const corner = Math.min(options.bassHz || BASS_HZ, nyquist * 0.9);
     for (const ch of out) {
-      Biquad.lowShelf(sampleRate, BASS_HZ, options.bassDb).processInPlace(ch);
+      Biquad.lowShelf(sampleRate, corner, options.bassDb).processInPlace(ch);
     }
   }
 

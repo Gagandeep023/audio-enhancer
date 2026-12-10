@@ -30,6 +30,8 @@ export {
 
 export {
   BASS_HZ,
+  BASS_HZ_MAX,
+  BASS_HZ_MIN,
   CLARITY_HZ,
   DEFAULT_OPTIONS,
   PRESET_NAMES,

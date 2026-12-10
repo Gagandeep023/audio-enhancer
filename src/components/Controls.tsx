@@ -173,8 +173,20 @@ export function Controls({
             step={0.5}
             disabled={disabled}
             format={(v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`}
-            note="A shelf under 130 Hz, tilting the whole bottom end. Pull it down if the result sounds heavy or boomy: loudness targeting discounts low frequencies when it measures, so a bass-heavy recording gets pushed harder than it sounds."
+            note="A shelf tilting everything below the corner set beneath. Pull it down if the result sounds heavy or boomy."
             onChange={(value) => onChange('bassDb', value)}
+          />
+
+          <Slider
+            label="Bass corner"
+            value={options.bassHz}
+            min={60}
+            max={500}
+            step={10}
+            disabled={disabled || options.bassDb === 0}
+            format={(v) => `${v} Hz`}
+            note="Where that shelf starts. Boom lands wherever the room and the mic distance put it, so this has to move: on a phone recording in a room it usually sits nearer 300 Hz than 100, and a shelf set too low does nothing at all. Sweep it until the heaviness goes without the voice turning thin."
+            onChange={(value) => onChange('bassHz', value)}
           />
 
           <Slider

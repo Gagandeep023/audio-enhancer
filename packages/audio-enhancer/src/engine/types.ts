@@ -31,11 +31,21 @@ export interface RenderOptions {
 
   // --- enhancement ---
   /**
-   * Low shelf below BASS_HZ, dB. Tilts the whole bottom end, which is what
+   * Low-shelf gain, dB. Tilts everything below `bassHz`, which is what
    * people mean by bass. Distinct from `warmthDb`, a narrow bell on low-mid
    * body, and from `highPassHz`, which removes rather than shapes.
    */
   bassDb: number;
+  /**
+   * Corner of that shelf, Hz, and it has to be adjustable.
+   *
+   * A fixed corner is the wrong tool: boom lands wherever the room and the
+   * microphone distance put it. Measured on a real phone recording in a
+   * room, a shelf at 130 Hz moved the low-mid-to-consonant balance by 0.4 dB
+   * even at -12 dB of cut, because that recording's boom was at 250-500 Hz,
+   * above the corner entirely. The same cut at 400 Hz moved it by 6.3 dB.
+   */
+  bassHz: number;
   /** Presence boost around 3 kHz, dB. This is the "clear" half. */
   clarityDb: number;
   /** Low-mid body around 220 Hz, dB. Negative thins out boxy rooms. */
@@ -110,6 +120,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     highPassOrder: 2,
     roomDb: 0,
     bassDb: 0,
+    bassHz: 180,
     clarityDb: 0,
     warmthDb: 0,
     compress: false,
@@ -126,6 +137,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     highPassOrder: 4,
     roomDb: 0,
     bassDb: 0,
+    bassHz: 180,
     clarityDb: 0,
     warmthDb: 0,
     compress: false,
@@ -142,6 +154,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     highPassOrder: 4,
     roomDb: 6,
     bassDb: 0,
+    bassHz: 180,
     clarityDb: 3,
     warmthDb: 0,
     compress: true,
@@ -158,6 +171,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     highPassOrder: 4,
     roomDb: 9,
     bassDb: 0,
+    bassHz: 180,
     clarityDb: 4.5,
     warmthDb: 0,
     compress: true,
@@ -174,6 +188,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     highPassOrder: 4,
     roomDb: 0,
     bassDb: 0,
+    bassHz: 180,
     clarityDb: 2,
     warmthDb: 0,
     compress: true,
@@ -190,5 +205,8 @@ export const DEFAULT_OPTIONS: RenderOptions = PRESETS.voice;
 /** Centre frequencies for the tone controls. */
 export const CLARITY_HZ = 3000;
 export const WARMTH_HZ = 220;
-/** Low-shelf corner. Below the voice fundamental, above the rumble filter. */
-export const BASS_HZ = 130;
+/** Default low-shelf corner. Overridable per render; see `bassHz`. */
+export const BASS_HZ = 180;
+/** Range offered for that corner, Hz. */
+export const BASS_HZ_MIN = 60;
+export const BASS_HZ_MAX = 500;
