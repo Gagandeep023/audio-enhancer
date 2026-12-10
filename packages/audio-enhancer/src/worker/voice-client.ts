@@ -1,12 +1,9 @@
 import type {
   SpokenAudio,
-  VoiceBackend,
-  VoiceModelUrls,
   VoiceRequest,
   VoiceResponse,
   VoiceStage,
 } from './voice-protocol';
-import { DEFAULT_VOICE_MODELS } from './voice-protocol';
 
 export type VoiceProgress = (
   fraction: number | null,
@@ -17,7 +14,6 @@ export type VoiceProgress = (
 export interface VoiceClientOptions {
   workerUrl?: URL | string;
   worker?: Worker;
-  models?: VoiceModelUrls;
 }
 
 interface Pending {
@@ -29,13 +25,11 @@ interface Pending {
 /** Promise wrapper around the speech and voice-conversion worker. */
 export class VoiceClient {
   private readonly worker: Worker;
-  private readonly models: VoiceModelUrls;
   private readonly pending = new Map<number, Pending>();
   private nextId = 1;
   private disposed = false;
 
   constructor(options: VoiceClientOptions = {}) {
-    this.models = options.models ?? DEFAULT_VOICE_MODELS;
     if (options.worker) {
       this.worker = options.worker;
     } else if (options.workerUrl) {
@@ -94,33 +88,14 @@ export class VoiceClient {
     return r.voices;
   }
 
-  /**
-   * Reads a tone colour out of a recording. Ownership of `channels` moves
-   * to the worker.
-   */
-  async analyseSample(
-    channels: Float32Array[],
-    sampleRate: number,
-    onProgress?: VoiceProgress,
-  ): Promise<{ tone: Float32Array; seconds: number; backend: VoiceBackend }> {
-    const r = await this.send<Extract<VoiceResponse, { type: 'analysed' }>>(
-      { type: 'analyseSample', channels, sampleRate, models: this.models },
-      channels.map((c) => c.buffer),
-      onProgress,
-    );
-    return { tone: r.tone, seconds: r.seconds, backend: r.backend };
-  }
-
-  /** Speaks `text`, optionally pulled toward a sampled voice. */
+  /** Speaks `text` in one of the model's own voices. */
   async speak(
     text: string,
     voice: string,
-    tone: Float32Array | null,
-    amount: number,
     onProgress?: VoiceProgress,
   ): Promise<SpokenAudio> {
     const r = await this.send<Extract<VoiceResponse, { type: 'spoke' }>>(
-      { type: 'speak', text, voice, tone, amount, models: this.models },
+      { type: 'speak', text, voice },
       [],
       onProgress,
     );
@@ -135,22 +110,5 @@ export class VoiceClient {
     this.disposed = true;
     this.failAll(new Error('The voice worker has been shut down.'));
     this.worker.terminate();
-  }
-}
-
-/**
- * Whether this browser can run the converter at a usable speed.
- *
- * Measured in Chrome on an 8.5 s clip: 821 ms on WebGPU against 27 s on
- * wasm. The output is byte-identical either way, so this is purely about
- * whether anyone would be willing to wait.
- */
-export async function hasWebGpu(): Promise<boolean> {
-  const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-  if (!gpu) return false;
-  try {
-    return Boolean(await gpu.requestAdapter());
-  } catch {
-    return false;
   }
 }

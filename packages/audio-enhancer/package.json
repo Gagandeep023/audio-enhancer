@@ -112,8 +112,7 @@
     "@breezystack/lamejs": "^1.2.7",
     "@huggingface/transformers": "^4.0.0",
     "@jitsi/rnnoise-wasm": "^0.2.1",
-    "kokoro-js": "^1.2.1",
-    "onnxruntime-web": "^1.31.1"
+    "kokoro-js": "^1.2.1"
   },
   "peerDependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",
@@ -132,9 +131,6 @@
       "optional": true
     },
     "kokoro-js": {
-      "optional": true
-    },
-    "onnxruntime-web": {
       "optional": true
     }
   },
