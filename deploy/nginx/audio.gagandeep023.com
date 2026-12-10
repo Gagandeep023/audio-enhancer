@@ -74,6 +74,22 @@ server {
         try_files $uri =404;
     }
 
+    # The voice-conversion ONNX graphs, served from outside dist/ on purpose:
+    # the app deploy rsyncs dist with --delete, so models kept there would be
+    # wiped and re-uploaded on every deploy of an unrelated CSS change.
+    #
+    # Not gzipped. They are float32 weights, which compress by a few percent,
+    # and the .gz twins would cost another 131 MB on a box already at 96%.
+    location /models/ {
+        alias /root/apps/audio-enhancer/models/;
+        access_log off;
+        gzip off;
+        default_type application/octet-stream;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        include /etc/nginx/snippets/audio-security-headers.conf;
+        try_files $uri =404;
+    }
+
     # index.html must never be cached, or a deploy leaves visitors pointing
     # at asset hashes that no longer exist.
     location = /index.html {
