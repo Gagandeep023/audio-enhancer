@@ -25,6 +25,20 @@
   gap: 10px;
   font-weight: 600;
   letter-spacing: -0.015em;
+  /* A button, so it is reachable by keyboard and announced as one, but it
+     has to shed every default a button comes with. */
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+
+.brand:hover {
+  opacity: 0.8;
 }
 
 .mark {

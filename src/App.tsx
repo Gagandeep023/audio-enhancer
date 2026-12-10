@@ -64,13 +64,18 @@ export default function App() {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <div className={styles.brand}>
+        <button
+          type="button"
+          className={styles.brand}
+          onClick={startOver}
+          aria-label="Back to the start"
+        >
           <span className={styles.mark}>
             <WaveIcon size={16} />
           </span>
           Audio Enhancer
           <span className={styles.brandSub}>noise out, voice up</span>
-        </div>
+        </button>
         <div className={styles.headerActions}>
           <span className={styles.privacy}>
             <LockIcon />
