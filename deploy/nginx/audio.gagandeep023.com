@@ -74,6 +74,14 @@ server {
         try_files $uri =404;
     }
 
+    # Voice matching was removed and its models deleted. Without this,
+    # /models/* falls through to the SPA and answers 200 with index.html,
+    # which is how a missing binary turns into "expected magic word
+    # 00 61 73 6d, found 3c 21 64 6f" in somebody's console. Fail honestly.
+    location /models/ {
+        return 404;
+    }
+
     # index.html must never be cached, or a deploy leaves visitors pointing
     # at asset hashes that no longer exist.
     location = /index.html {
