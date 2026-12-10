@@ -15,6 +15,8 @@ export interface AnalyzeResult {
   channelCount: number;
   frames: number;
   dryLufs: number | null;
+  /** Low-end tilt, dB. See `lowEndTilt`. */
+  tiltDb: number;
 }
 
 export interface RenderOutput {
@@ -156,6 +158,7 @@ export class DenoiseClient {
       channelCount: response.channelCount,
       frames: response.frames,
       dryLufs: response.dryLufs,
+      tiltDb: response.tiltDb,
     };
   }
 

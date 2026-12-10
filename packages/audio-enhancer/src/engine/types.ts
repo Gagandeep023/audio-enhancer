@@ -18,11 +18,13 @@ export interface RenderOptions {
   /** High-pass corner in Hz for rumble and DC. 0 disables it. */
   highPassHz: number;
   /**
-   * Order of the high-pass. 2 is 12 dB/octave, 4 is 24. Four is the default
-   * because two leaves room boom an octave below the corner largely alive,
-   * and the makeup gain then amplifies it.
+   * Order of the high-pass. 2 is 12 dB/octave, 4 is 24, 8 is 48. Four is the
+   * default because two leaves room boom an octave below the corner largely
+   * alive, and the makeup gain then amplifies it. Eight exists for traffic
+   * and engine rumble, where the noise is 20 dB up on the voice and a
+   * gentler slope cannot reach it without taking the voice with it.
    */
-  highPassOrder: 2 | 4;
+  highPassOrder: 2 | 4 | 8;
   /**
    * Downward expansion of the gaps between words, dB. Shortens an audible
    * reverb tail and buries residual noise. 0 disables it.

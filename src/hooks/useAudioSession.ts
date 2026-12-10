@@ -11,7 +11,9 @@ import {
   type PresetName,
   PRESETS,
   type RenderOptions,
+  type RumbleSuggestion,
   SAMPLE_RATE,
+  suggestRumbleFilter,
 } from '@gagandeep023/audio-enhancer';
 
 import {
@@ -85,6 +87,11 @@ export interface AudioSession {
   applyPreset: (name: PresetName) => void;
 
   stats: RenderStats | null;
+  /**
+   * Set when the recording was rumble-heavy enough that the rumble filter
+   * was raised past the preset's own setting, so the UI can say why.
+   */
+  rumble: RumbleSuggestion | null;
   peaksBefore: Peaks | null;
   peaksAfter: Peaks | null;
   vad: Float32Array | null;
@@ -141,6 +148,7 @@ export function useAudioSession(): AudioSession {
   const [source, setSource] = useState<SessionSource | null>(null);
   const [options, setOptions] = useState<RenderOptions>(DEFAULT_OPTIONS);
   const [stats, setStats] = useState<RenderStats | null>(null);
+  const [rumble, setRumble] = useState<RumbleSuggestion | null>(null);
   const [peaksBefore, setPeaksBefore] = useState<Peaks | null>(null);
   const [peaksAfter, setPeaksAfter] = useState<Peaks | null>(null);
   const [vad, setVad] = useState<Float32Array | null>(null);
@@ -257,6 +265,7 @@ export function useAudioSession(): AudioSession {
     setProgress(null);
     setSource(null);
     setStats(null);
+    setRumble(null);
     setPeaksBefore(null);
     setPeaksAfter(null);
     setVad(null);
@@ -353,9 +362,34 @@ export function useAudioSession(): AudioSession {
         setFrames(result.frames);
         analyzed.current = true;
 
+        /**
+         * Speech recorded outdoors, in a car, or beside a motor comes in
+         * with the voice *under* the noise and nearly all of that noise
+         * below 250 Hz. The denoiser cannot help: RNNoise reads rumble like
+         * this as 70% voiced and preserves it. The high-pass is what works,
+         * and the preset default of 85 Hz sits an octave below the energy,
+         * so a file like that used to come out still rumbling.
+         *
+         * The filter is raised here rather than left to the visitor, who has
+         * no reason to know that a slider labelled "Rumble filter" is the
+         * one that rescues their recording. Ordinary recordings measure well
+         * clear of the threshold and are left on the preset exactly as
+         * before.
+         */
+        const suggestion = suggestRumbleFilter(result.tiltDb, options.highPassHz);
+        setRumble(suggestion.applies ? suggestion : null);
+        const tuned: RenderOptions = suggestion.applies
+          ? {
+              ...options,
+              highPassHz: suggestion.highPassHz,
+              highPassOrder: suggestion.highPassOrder,
+            }
+          : options;
+        if (suggestion.applies) setOptions(tuned);
+
         setStatus('rendering');
         setProgress({ label: 'Enhancing', fraction: null });
-        await runRender(options);
+        await runRender(tuned);
         if (token !== loadToken.current) return;
         setProgress(null);
       } catch (cause) {
@@ -370,14 +404,36 @@ export function useAudioSession(): AudioSession {
 
   const setOption = useCallback(
     <K extends keyof RenderOptions>(key: K, value: RenderOptions[K]) => {
+      // Once the filter is moved by hand the note explaining the automatic
+      // choice no longer describes what is on screen.
+      if (key === 'highPassHz' || key === 'highPassOrder') setRumble(null);
       setOptions((current) => ({ ...current, [key]: value }));
     },
     [],
   );
 
-  const applyPreset = useCallback((name: PresetName) => {
-    setOptions({ ...PRESETS[name] });
-  }, []);
+  const applyPreset = useCallback(
+    (name: PresetName) => {
+      const preset = PRESETS[name];
+      // A preset's corner is a floor, not a verdict: picking one on a
+      // rumble-heavy recording must not drop the filter back under the
+      // noise. `original` is the exception, since bypass means bypass.
+      const suggestion =
+        rumble && name !== 'original'
+          ? suggestRumbleFilter(rumble.tiltDb, preset.highPassHz)
+          : null;
+      setOptions(
+        suggestion?.applies
+          ? {
+              ...preset,
+              highPassHz: suggestion.highPassHz,
+              highPassOrder: suggestion.highPassOrder,
+            }
+          : { ...preset },
+      );
+    },
+    [rumble],
+  );
 
   const setSide = useCallback(
     (next: Side) => {
@@ -499,6 +555,7 @@ export function useAudioSession(): AudioSession {
     setOption,
     applyPreset,
     stats,
+    rumble,
     peaksBefore,
     peaksAfter,
     vad,

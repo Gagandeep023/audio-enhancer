@@ -47,6 +47,12 @@ export type WorkerResponse =
       channelCount: number;
       frames: number;
       dryLufs: number | null;
+      /**
+       * How far the 20-160 Hz band sits above the 300 Hz - 3.4 kHz speech
+       * band, dB. Measured here because the dry channels are transferred to
+       * this worker and detached on the main thread the moment they arrive.
+       */
+      tiltDb: number;
     }
   | { type: 'rendered'; id: number; channels: Float32Array[]; stats: RenderStats }
   | {

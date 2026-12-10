@@ -4,12 +4,15 @@ import {
   type LevelMode,
   type PresetName,
   type RenderOptions,
+  type RumbleSuggestion,
 } from '@gagandeep023/audio-enhancer';
 
 interface ControlsProps {
   options: RenderOptions;
   preset: PresetName | 'custom';
   disabled: boolean;
+  /** Set when the filter was raised automatically on load. */
+  rumble: RumbleSuggestion | null;
   onPreset: (name: PresetName) => void;
   onChange: <K extends keyof RenderOptions>(key: K, value: RenderOptions[K]) => void;
 }
@@ -90,6 +93,7 @@ export function Controls({
   options,
   preset,
   disabled,
+  rumble,
   onPreset,
   onChange,
 }: ControlsProps) {
@@ -136,13 +140,27 @@ export function Controls({
             label="Rumble filter"
             value={options.highPassHz}
             min={0}
-            max={200}
+            max={300}
             step={5}
             disabled={disabled}
             format={(v) => (v === 0 ? 'off' : `${v} Hz`)}
-            note="Cuts handling thumps, room boom and proximity bass below the voice, at 24 dB per octave. Raise it if the result sounds heavy or boomy."
+            note={
+              options.highPassOrder === 8
+                ? 'Cuts handling thumps, room boom, traffic and engine rumble below the voice, at 48 dB per octave. Lower it if the voice sounds thin.'
+                : 'Cuts handling thumps, room boom and proximity bass below the voice, at 24 dB per octave. Raise it if the result sounds heavy or boomy.'
+            }
             onChange={(value) => onChange('highPassHz', value)}
           />
+
+          {rumble && (
+            <p className={styles.auto}>
+              This recording is <strong>{rumble.tiltDb.toFixed(1)} dB louder below 160 Hz</strong>{' '}
+              than it is where the words are, which is traffic, wind or engine
+              rumble rather than voice. The filter was raised to{' '}
+              {rumble.highPassHz} Hz at 48 dB per octave to reach it. Drag it
+              back down if you would rather keep the low end.
+            </p>
+          )}
 
           <Slider
             label="Room"

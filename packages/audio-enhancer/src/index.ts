@@ -45,6 +45,14 @@ export {
 } from './engine/types';
 
 export { noiseFloorRms } from './engine/measure';
+export {
+  RUMBLE_MAX_HZ,
+  RUMBLE_TILT_CEILING,
+  RUMBLE_TILT_FLOOR,
+  lowEndTilt,
+  suggestRumbleFilter,
+  type RumbleSuggestion,
+} from './engine/rumble';
 export { render, type RenderContext } from './engine/render';
 
 export { Biquad } from './engine/biquad';

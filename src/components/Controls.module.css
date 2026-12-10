@@ -157,3 +157,21 @@
   border-color: var(--accent-dim);
   color: var(--accent);
 }
+
+/* Explains a setting the page chose on the visitor's behalf. Accented rather
+   than muted: a control that moved by itself has to say so. */
+.auto {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  background: var(--accent-wash);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.auto strong {
+  color: var(--accent);
+  font-weight: 600;
+}
