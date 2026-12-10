@@ -107,7 +107,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className={styles.main}>
+      <main className={`${styles.main} ${view === 'studio' ? styles.mainStudio : ''}`}>
         {session.error && (
           <div className={styles.error}>
             <AlertIcon size={17} className={styles.errorIcon} />
@@ -139,73 +139,84 @@ export default function App() {
         )}
 
         {view === 'studio' && (
-          <>
-            {session.source && (
-              <FileBar
-                source={session.source}
-                processAsMono={session.processAsMono}
-                onProcessAsMono={session.setProcessAsMono}
-                onReplace={startOver}
-              />
-            )}
+          <div className={styles.studio}>
+            {/* Left: the file, the before/after waveform, the transport and
+                what the enhancement measured. The whole column is pinned, so
+                it stays on screen however far the settings scroll. */}
+            <div className={styles.studioLeft}>
+              <div className={styles.audioPane}>
+                {session.source && (
+                  <FileBar
+                    source={session.source}
+                    processAsMono={session.processAsMono}
+                    onProcessAsMono={session.setProcessAsMono}
+                    onReplace={startOver}
+                  />
+                )}
 
-            <Waveform
-              before={session.peaksBefore}
-              after={session.peaksAfter}
-              vad={session.vad}
-              frameSize={session.frameSize}
-              frames={session.frames}
-              duration={session.duration}
-              currentTime={session.currentTime}
-              side={session.side}
-              onSeek={(seconds) => session.player.seek(seconds)}
-            />
-
-            <Transport
-              playing={session.playing}
-              disabled={!interactive}
-              side={session.side}
-              onToggle={() => void session.player.toggle()}
-              onSide={session.setSide}
-            />
-
-            {session.progress && <Progress progress={session.progress} />}
-
-            <StatsPanel stats={session.stats} />
-
-            <Controls
-              options={session.options}
-              preset={session.preset}
-              disabled={busy}
-              onPreset={session.applyPreset}
-              onChange={session.setOption}
-            />
-
-            {session.source && (
-              <>
-                <ExportBar
-                  kind={session.source.kind}
-                  disabled={!interactive}
-                  exporting={session.exporting}
-                  onExport={(formatId) => void session.exportAs(formatId)}
-                />
-
-                <div id="panel-pitch">
-                  <Autotune state={session.autotune} disabled={!interactive} />
-                </div>
-
-                <div id="panel-transcribe">
-                <Transcribe
-                  transcription={transcription}
-                  baseName={session.source.name.replace(/\.[^.]+$/, '')}
+                <Waveform
+                  before={session.peaksBefore}
+                  after={session.peaksAfter}
+                  vad={session.vad}
+                  frameSize={session.frameSize}
+                  frames={session.frames}
+                  duration={session.duration}
                   currentTime={session.currentTime}
-                  disabled={!interactive}
+                  side={session.side}
                   onSeek={(seconds) => session.player.seek(seconds)}
                 />
-                </div>
-              </>
-            )}
-          </>
+
+                <Transport
+                  playing={session.playing}
+                  disabled={!interactive}
+                  side={session.side}
+                  onToggle={() => void session.player.toggle()}
+                  onSide={session.setSide}
+                />
+
+                {session.progress && <Progress progress={session.progress} />}
+
+                <StatsPanel stats={session.stats} />
+              </div>
+            </div>
+
+            {/* Right: every setting, in the order you reach for them. All the
+                scrolling happens here, past the pinned player on its left. */}
+            <div className={styles.studioRight}>
+              <Controls
+                options={session.options}
+                preset={session.preset}
+                disabled={busy}
+                onPreset={session.applyPreset}
+                onChange={session.setOption}
+              />
+
+              {session.source && (
+                <>
+                  <ExportBar
+                    kind={session.source.kind}
+                    disabled={!interactive}
+                    exporting={session.exporting}
+                    onExport={(formatId) => void session.exportAs(formatId)}
+                  />
+
+                  <div id="panel-pitch" className={styles.panel}>
+                    <Autotune state={session.autotune} disabled={!interactive} />
+                  </div>
+
+                  <div id="panel-transcribe" className={styles.panel}>
+                    <Transcribe
+                      transcription={transcription}
+                      baseName={session.source.name.replace(/\.[^.]+$/, '')}
+                      currentTime={session.currentTime}
+                      disabled={!interactive}
+                      onSeek={(seconds) => session.player.seek(seconds)}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         )}
       </main>
 

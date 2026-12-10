@@ -21,6 +21,10 @@
   --danger: #ff6b6b;
   --danger-wash: rgba(255, 107, 107, 0.1);
 
+  /* The header is a fixed height so the studio's sticky player knows exactly
+     where to stop. Its tallest child is the 34px "Start over" button. */
+  --header-h: 62px;
+
   --radius: 10px;
   --radius-sm: 6px;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
