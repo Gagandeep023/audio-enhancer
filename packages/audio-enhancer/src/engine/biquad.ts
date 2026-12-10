@@ -83,6 +83,29 @@ export class Biquad {
     });
   }
 
+  /**
+   * Cascade forming a Butterworth high-pass of the given order.
+   *
+   * A single biquad is only 12 dB/octave, which leaves plenty of room boom
+   * and proximity bass alive an octave below the corner — and that survivor
+   * then receives the full makeup gain. 24 dB/octave removes it properly
+   * without having to push the corner up into the voice.
+   */
+  static butterworthHighPass(
+    sampleRate: number,
+    freq: number,
+    order: number,
+  ): Biquad[] {
+    if (order % 2 !== 0 || order < 2) {
+      throw new Error('Butterworth cascade needs an even order of at least 2');
+    }
+    const stages = order / 2;
+    return Array.from({ length: stages }, (_, k) => {
+      const theta = (Math.PI * (2 * k + 1)) / (2 * order);
+      return Biquad.highPass(sampleRate, freq, 1 / (2 * Math.sin(theta)));
+    });
+  }
+
   /** RBJ cookbook peaking EQ. `gainDb` boosts or cuts around `freq`. */
   static peaking(sampleRate: number, freq: number, q: number, gainDb: number): Biquad {
     const A = 10 ** (gainDb / 40);

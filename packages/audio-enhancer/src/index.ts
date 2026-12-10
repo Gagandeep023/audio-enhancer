@@ -63,6 +63,7 @@ export {
   type LimiterOptions,
 } from './engine/dynamics';
 export { integratedLoudness, kWeight } from './engine/loudness';
+export { DEFAULT_ROOM, suppressRoom, type RoomOptions } from './engine/room';
 
 // WAV stays here: it is a hand-written reader/writer with no dependencies.
 export { decodeWav, encodeWav, type DecodedWav, type WavBitDepth } from './engine/wav';

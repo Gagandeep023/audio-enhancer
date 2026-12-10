@@ -136,12 +136,24 @@ export function Controls({
             label="Rumble filter"
             value={options.highPassHz}
             min={0}
-            max={160}
+            max={200}
             step={5}
             disabled={disabled}
             format={(v) => (v === 0 ? 'off' : `${v} Hz`)}
-            note="Removes handling thumps, traffic and DC offset below the voice. The denoiser leaves these alone because its lowest band carries real speech."
+            note="Cuts handling thumps, room boom and proximity bass below the voice, at 24 dB per octave. Raise it if the result sounds heavy or boomy."
             onChange={(value) => onChange('highPassHz', value)}
+          />
+
+          <Slider
+            label="Room"
+            value={options.roomDb}
+            min={0}
+            max={24}
+            step={1}
+            disabled={disabled}
+            format={(v) => (v === 0 ? 'off' : `-${v} dB`)}
+            note="Pulls down the gaps between words, which shortens an audible reverb tail and buries what the denoiser left behind. It cannot remove reverb from underneath the speech itself; push it too far and the result starts to sound gated."
+            onChange={(value) => onChange('roomDb', value)}
           />
         </div>
 

@@ -4,6 +4,7 @@ import { noiseFloorRms } from './measure';
 import { DEFAULT_LIMITER, VOICE_COMPRESSOR, compress, limit } from './dynamics';
 import { applyGain, clampInPlace, fromDb, normalizePeak, peakOf, toDb } from './gain';
 import { integratedLoudness } from './loudness';
+import { DEFAULT_ROOM, suppressRoom } from './room';
 import type { RenderOptions, RenderResult, RnnoisePass } from './types';
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -58,7 +59,12 @@ export function render(
 
   if (options.highPassHz > 0) {
     const freq = Math.min(options.highPassHz, nyquist * 0.98);
-    for (const ch of out) Biquad.highPass(sampleRate, freq).processInPlace(ch);
+    const order = options.highPassOrder ?? 4;
+    for (const ch of out) {
+      for (const stage of Biquad.butterworthHighPass(sampleRate, freq, order)) {
+        stage.processInPlace(ch);
+      }
+    }
   }
 
   // Measured here, before tone and makeup gain, so the number reported to
@@ -69,6 +75,13 @@ export function render(
     floorBefore === null || floorAfter === null
       ? null
       : toDb(floorBefore) - toDb(floorAfter);
+
+  // Before the tone stage, so the bells are not shaping a tail that is
+  // about to be pulled down anyway.
+  const roomReductionDb = suppressRoom(out, pass.vad, pass.frameSize, sampleRate, {
+    ...DEFAULT_ROOM,
+    depthDb: options.roomDb ?? 0,
+  });
 
   if (options.clarityDb !== 0) {
     const freq = Math.min(CLARITY_HZ, nyquist * 0.9);
@@ -126,6 +139,7 @@ export function render(
     gainAppliedDb,
     compressorReductionDb,
     limiterReductionDb,
+    roomReductionDb,
     peak: peakOf(out),
   };
 }

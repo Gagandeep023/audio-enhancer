@@ -17,6 +17,17 @@ export interface RenderOptions {
   strength: number;
   /** High-pass corner in Hz for rumble and DC. 0 disables it. */
   highPassHz: number;
+  /**
+   * Order of the high-pass. 2 is 12 dB/octave, 4 is 24. Four is the default
+   * because two leaves room boom an octave below the corner largely alive,
+   * and the makeup gain then amplifies it.
+   */
+  highPassOrder: 2 | 4;
+  /**
+   * Downward expansion of the gaps between words, dB. Shortens an audible
+   * reverb tail and buries residual noise. 0 disables it.
+   */
+  roomDb: number;
 
   // --- enhancement ---
   /** Presence boost around 3 kHz, dB. This is the "clear" half. */
@@ -71,6 +82,8 @@ export interface RenderResult {
   compressorReductionDb: number;
   /** Peak gain reduction from the limiter, dB. */
   limiterReductionDb: number;
+  /** Deepest attenuation the room control reached, dB. */
+  roomReductionDb: number;
   /** Peak of the rendered signal, linear. */
   peak: number;
 }
@@ -87,6 +100,9 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
   original: {
     strength: 0,
     highPassHz: 0,
+    // Bypass means bypass: order is irrelevant with the filter switched off.
+    highPassOrder: 2,
+    roomDb: 0,
     clarityDb: 0,
     warmthDb: 0,
     compress: false,
@@ -100,6 +116,8 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
   clean: {
     strength: 0.9,
     highPassHz: 80,
+    highPassOrder: 4,
+    roomDb: 0,
     clarityDb: 0,
     warmthDb: 0,
     compress: false,
@@ -113,8 +131,10 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
   voice: {
     strength: 0.9,
     highPassHz: 85,
+    highPassOrder: 4,
+    roomDb: 6,
     clarityDb: 3,
-    warmthDb: 1,
+    warmthDb: 0,
     compress: true,
     levelMode: 'loudness',
     targetLufs: -16,
@@ -125,9 +145,11 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
   /** Social-video loudness, pushed harder. */
   loud: {
     strength: 1,
-    highPassHz: 90,
+    highPassHz: 95,
+    highPassOrder: 4,
+    roomDb: 9,
     clarityDb: 4.5,
-    warmthDb: 1.5,
+    warmthDb: 0,
     compress: true,
     levelMode: 'loudness',
     targetLufs: -14,
@@ -139,6 +161,8 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
   broadcast: {
     strength: 0.85,
     highPassHz: 80,
+    highPassOrder: 4,
+    roomDb: 0,
     clarityDb: 2,
     warmthDb: 0,
     compress: true,

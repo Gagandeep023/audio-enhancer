@@ -18,6 +18,7 @@ export function StatsPanel({ stats }: StatsPanelProps) {
     gainAppliedDb,
     compressorReductionDb,
     limiterReductionDb,
+    roomReductionDb,
     peak,
   } = stats;
 
@@ -75,8 +76,8 @@ export function StatsPanel({ stats }: StatsPanelProps) {
         </div>
         <div className={styles.detail}>
           peak compression
-          {limiterReductionDb > 0 &&
-            ` · limiter -${limiterReductionDb.toFixed(1)} dB`}
+          {limiterReductionDb > 0 && ` · limiter -${limiterReductionDb.toFixed(1)} dB`}
+          {roomReductionDb > 0 && ` · room -${roomReductionDb.toFixed(1)} dB`}
         </div>
       </div>
 
