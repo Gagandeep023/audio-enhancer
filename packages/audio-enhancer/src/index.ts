@@ -72,10 +72,24 @@ export { DEFAULT_ROOM, suppressRoom, type RoomOptions } from './engine/room';
 export { decodeWav, encodeWav, type DecodedWav, type WavBitDepth } from './engine/wav';
 
 export {
+  CONVERTER_SAMPLE_RATE,
   SPEECH_SAMPLE_RATE,
   downmixToMono,
   downsampleToSpeechRate,
+  fromConverterRate,
+  resample,
+  toConverterRate,
 } from './engine/resample';
+
+export { FFT, hannWindow } from './engine/fft';
+export {
+  SPEC_BINS,
+  SPEC_HOP,
+  SPEC_N_FFT,
+  spectrogram,
+  spectrogramFrames,
+  type Spectrogram,
+} from './engine/stft';
 
 export {
   TRANSCRIPT_FORMATS,
