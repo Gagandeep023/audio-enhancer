@@ -74,7 +74,15 @@ async function ensureTts(id: number) {
   report(null, 'downloading the speech model');
   tts = await KokoroTTS.from_pretrained(TTS_MODEL_ID, {
     dtype: 'q8',
-    device: (await pickBackend()) === 'webgpu' ? 'webgpu' : 'wasm',
+    // Deliberately NOT WebGPU, unlike the converter below.
+    //
+    // Kokoro's int8 weights on the WebGPU backend produce audio that is
+    // the right length and the right spectral shape but says nothing:
+    // transcribing it back gave 228 words with 16 distinct ones, a loop of
+    // "so, so, so". The identical model and text on wasm transcribes
+    // correctly. It is fast enough here either way — synthesis is a small
+    // fraction of what the converter costs — so this trades nothing.
+    device: 'wasm',
     progress_callback: (e: { status: string; loaded?: number; total?: number }) => {
       if (e.status === 'progress' && e.total) report(Math.min(1, (e.loaded ?? 0) / e.total));
     },
