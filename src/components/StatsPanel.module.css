@@ -37,6 +37,12 @@
   color: var(--accent);
 }
 
+/* A loud background is the one result worth colouring differently: every
+   other number here reports what was done, this one reports a problem. */
+.valueWarn {
+  color: var(--before);
+}
+
 .valueMuted {
   color: var(--text-dim);
   font-size: 15px;

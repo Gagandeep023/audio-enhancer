@@ -1,4 +1,5 @@
 import type { AutotuneOptions } from '../engine/autotune';
+import type { NoiseReport } from '../engine/noiseprofile';
 import type { RenderOptions, RenderResult } from '../engine/types';
 
 /** Everything a render reports except the audio itself. */
@@ -53,6 +54,12 @@ export type WorkerResponse =
        * this worker and detached on the main thread the moment they arrive.
        */
       tiltDb: number;
+      /**
+       * What the steady background noise is, measured from the spectrum
+       * rather than from the VAD's idea of where the gaps are. Null when the
+       * clip is too short to take a per-bin quantile over.
+       */
+      noise: NoiseReport | null;
     }
   | { type: 'rendered'; id: number; channels: Float32Array[]; stats: RenderStats }
   | {

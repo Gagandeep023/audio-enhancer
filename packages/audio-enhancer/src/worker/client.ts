@@ -1,4 +1,5 @@
 import type { AutotuneOptions } from '../engine/autotune';
+import type { NoiseReport } from '../engine/noiseprofile';
 import type { RenderOptions } from '../engine/types';
 import type {
   EncodeFormatId,
@@ -17,6 +18,8 @@ export interface AnalyzeResult {
   dryLufs: number | null;
   /** Low-end tilt, dB. See `lowEndTilt`. */
   tiltDb: number;
+  /** What the steady background noise is. See `describeNoise`. */
+  noise: NoiseReport | null;
 }
 
 export interface RenderOutput {
@@ -159,6 +162,7 @@ export class DenoiseClient {
       frames: response.frames,
       dryLufs: response.dryLufs,
       tiltDb: response.tiltDb,
+      noise: response.noise,
     };
   }
 

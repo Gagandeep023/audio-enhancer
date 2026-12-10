@@ -4,6 +4,7 @@ import { runRnnoise } from '../engine/denoise';
 import { integratedLoudness } from '../engine/loudness';
 import { encodeMp3 } from '../engine/mp3';
 import { render } from '../engine/render';
+import { describeNoise, estimateNoiseProfile } from '../engine/noiseprofile';
 import { lowEndTilt } from '../engine/rumble';
 import type { RnnoisePass } from '../engine/types';
 import { encodeWav } from '../engine/wav';
@@ -79,6 +80,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
         pass = runRnnoise(dry, request.sampleRate, onProgress);
         dryLufs = integratedLoudness(dry, request.sampleRate);
         const tiltDb = lowEndTilt(dry, request.sampleRate);
+        const profile = estimateNoiseProfile(dry, request.sampleRate);
+        const noise = profile ? describeNoise(profile) : null;
 
         // The VAD track is copied because the original stays behind to drive
         // every later noise-floor measurement.
@@ -94,6 +97,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
             frames: dry[0].length,
             dryLufs,
             tiltDb,
+            noise,
           },
           [vad.buffer],
         );

@@ -46,6 +46,17 @@ export {
 
 export { noiseFloorRms } from './engine/measure';
 export {
+  PROFILE_MAX_FRAMES,
+  PROFILE_N_FFT,
+  PROFILE_QUANTILE,
+  describeNoise,
+  estimateNoiseProfile,
+  type NoiseKind,
+  type NoiseProfile,
+  type NoiseReport,
+  type NoiseSeverity,
+} from './engine/noiseprofile';
+export {
   RUMBLE_MAX_HZ,
   RUMBLE_TILT_CEILING,
   RUMBLE_TILT_FLOOR,

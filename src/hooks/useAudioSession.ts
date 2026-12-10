@@ -10,6 +10,7 @@ import {
   DEFAULT_OPTIONS,
   type PresetName,
   PRESETS,
+  type NoiseReport,
   type RenderOptions,
   type RumbleSuggestion,
   SAMPLE_RATE,
@@ -92,6 +93,11 @@ export interface AudioSession {
    * was raised past the preset's own setting, so the UI can say why.
    */
   rumble: RumbleSuggestion | null;
+  /**
+   * What the steady background noise is, measured from the spectrum. Null
+   * when the clip is too short to measure.
+   */
+  noise: NoiseReport | null;
   peaksBefore: Peaks | null;
   peaksAfter: Peaks | null;
   vad: Float32Array | null;
@@ -149,6 +155,7 @@ export function useAudioSession(): AudioSession {
   const [options, setOptions] = useState<RenderOptions>(DEFAULT_OPTIONS);
   const [stats, setStats] = useState<RenderStats | null>(null);
   const [rumble, setRumble] = useState<RumbleSuggestion | null>(null);
+  const [noise, setNoise] = useState<NoiseReport | null>(null);
   const [peaksBefore, setPeaksBefore] = useState<Peaks | null>(null);
   const [peaksAfter, setPeaksAfter] = useState<Peaks | null>(null);
   const [vad, setVad] = useState<Float32Array | null>(null);
@@ -266,6 +273,7 @@ export function useAudioSession(): AudioSession {
     setSource(null);
     setStats(null);
     setRumble(null);
+    setNoise(null);
     setPeaksBefore(null);
     setPeaksAfter(null);
     setVad(null);
@@ -376,6 +384,8 @@ export function useAudioSession(): AudioSession {
          * clear of the threshold and are left on the preset exactly as
          * before.
          */
+        setNoise(result.noise);
+
         const suggestion = suggestRumbleFilter(result.tiltDb, options.highPassHz);
         setRumble(suggestion.applies ? suggestion : null);
         const tuned: RenderOptions = suggestion.applies
@@ -556,6 +566,7 @@ export function useAudioSession(): AudioSession {
     applyPreset,
     stats,
     rumble,
+    noise,
     peaksBefore,
     peaksAfter,
     vad,

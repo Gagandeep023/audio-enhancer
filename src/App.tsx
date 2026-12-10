@@ -176,7 +176,7 @@ export default function App() {
 
                 {session.progress && <Progress progress={session.progress} />}
 
-                <StatsPanel stats={session.stats} />
+                <StatsPanel stats={session.stats} noise={session.noise} />
               </div>
             </div>
 
