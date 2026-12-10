@@ -144,3 +144,19 @@
     display: none;
   }
 }
+
+/* The way back to the index of all the other sites and tools. */
+.everything {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+  text-decoration: none;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.everything:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  text-decoration: none;
+}

@@ -214,6 +214,14 @@ export default function App() {
           Nothing is uploaded. Every stage runs on this page, in a worker
           thread, on your own machine.
         </p>
+        <p>
+          <a
+            href="https://gagandeep023.com/directory"
+            className={styles.everything}
+          >
+            Everything by Gagan
+          </a>
+        </p>
       </footer>
     </div>
   );
