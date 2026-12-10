@@ -1,0 +1,68 @@
+/**
+ * @gagandeep023/audio-enhancer
+ *
+ * The signal processing core. Nothing here touches the DOM or Web Audio, so
+ * it runs unchanged in a browser, a worker, or Node — which is what makes
+ * batch-processing files from a CLI possible.
+ *
+ * Browser-only helpers live behind the `./media`, `./worker` and `./audio`
+ * subpaths so importing this entry never drags them in.
+ *
+ * This entry has **no third-party dependencies at all**: everything here is
+ * hand-written, so importing it costs only what you use.
+ *
+ * The two capabilities backed by someone else's code are deliberately held
+ * behind their own subpaths — the RNNoise pass at `./denoise` (1.9 MB) and
+ * the MP3 encoder at `./encode` (260 KB). Both libraries run side effects on
+ * import, so a bundler cannot shake them out once they are referenced
+ * anywhere in the graph. Gating them means code that only wants the loudness
+ * meter or the limiter never pays for a neural net or an MP3 encoder.
+ */
+
+export {
+  FRAME_SIZE,
+  FRAMES_PER_SECOND,
+  INT16_SCALE,
+  RNNOISE_DELAY,
+  SAMPLE_RATE,
+  SILENCE_VAD_THRESHOLD,
+} from './engine/constants';
+
+export {
+  CLARITY_HZ,
+  DEFAULT_OPTIONS,
+  PRESET_NAMES,
+  PRESETS,
+  WARMTH_HZ,
+  type LevelMode,
+  type PresetName,
+  type RenderOptions,
+  type RenderResult,
+  type RnnoisePass,
+} from './engine/types';
+
+export { noiseFloorRms } from './engine/measure';
+export { render, type RenderContext } from './engine/render';
+
+export { Biquad } from './engine/biquad';
+export {
+  applyGain,
+  clampInPlace,
+  fromDb,
+  normalizePeak,
+  peakOf,
+  rmsOf,
+  toDb,
+} from './engine/gain';
+export {
+  DEFAULT_LIMITER,
+  VOICE_COMPRESSOR,
+  compress,
+  limit,
+  type CompressorOptions,
+  type LimiterOptions,
+} from './engine/dynamics';
+export { integratedLoudness, kWeight } from './engine/loudness';
+
+// WAV stays here: it is a hand-written reader/writer with no dependencies.
+export { decodeWav, encodeWav, type DecodedWav, type WavBitDepth } from './engine/wav';

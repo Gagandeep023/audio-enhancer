@@ -1,0 +1,55 @@
+import type { RenderOptions, RenderResult } from '../engine/types';
+
+/** Everything a render reports except the audio itself. */
+export type RenderStats = Omit<RenderResult, 'channels'>;
+
+export type EncodeFormatId = 'wav16' | 'wav24' | 'mp3-192' | 'mp3-320';
+
+export type WorkerStage = 'analyze' | 'render' | 'encode';
+
+export type WorkerRequest =
+  /**
+   * Hands the decoded audio over and runs the neural net once. The worker
+   * keeps both the original and the denoised signal so every later render
+   * is a cheap remix rather than another pass.
+   */
+  | { type: 'analyze'; id: number; channels: Float32Array[]; sampleRate: number }
+  /** Re-mixes and re-enhances from the cached pass. */
+  | { type: 'render'; id: number; options: RenderOptions }
+  /**
+   * Renders and encodes in one step. Re-rendering costs a fraction of a
+   * second and saves shipping the audio back into the worker, which would
+   * mean holding another full copy of it.
+   */
+  | { type: 'encode'; id: number; options: RenderOptions; format: EncodeFormatId }
+  /** Drops the cached audio so its memory comes back. */
+  | { type: 'release'; id: number };
+
+export type WorkerResponse =
+  | { type: 'progress'; id: number; stage: WorkerStage; fraction: number }
+  | {
+      type: 'analyzed';
+      id: number;
+      vad: Float32Array;
+      frameSize: number;
+      sampleRate: number;
+      channelCount: number;
+      frames: number;
+      dryLufs: number | null;
+    }
+  | { type: 'rendered'; id: number; channels: Float32Array[]; stats: RenderStats }
+  | { type: 'encoded'; id: number; data: Uint8Array; mimeType: string; extension: string }
+  | { type: 'released'; id: number }
+  | { type: 'error'; id: number; message: string };
+
+export interface EncodeTarget {
+  mimeType: string;
+  extension: string;
+}
+
+export const ENCODE_TARGETS: Record<EncodeFormatId, EncodeTarget> = {
+  wav16: { mimeType: 'audio/wav', extension: 'wav' },
+  wav24: { mimeType: 'audio/wav', extension: 'wav' },
+  'mp3-192': { mimeType: 'audio/mpeg', extension: 'mp3' },
+  'mp3-320': { mimeType: 'audio/mpeg', extension: 'mp3' },
+};

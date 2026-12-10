@@ -1,0 +1,81 @@
+.wrap {
+  position: relative;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 210px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.legend {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  display: flex;
+  gap: 14px;
+  font-size: 11.5px;
+  font-family: var(--mono);
+  pointer-events: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+  transition: color 0.14s ease;
+}
+
+.legendItemActive {
+  color: var(--text);
+}
+
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.swatchBefore {
+  background: var(--before);
+}
+
+.swatchAfter {
+  background: var(--accent);
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 210px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.note {
+  color: var(--text-dim);
+  opacity: 0.75;
+}
+
+@media (max-width: 720px) {
+  .note {
+    display: none;
+  }
+}

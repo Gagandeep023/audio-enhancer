@@ -1,0 +1,157 @@
+/** How the output level is set after denoising and enhancement. */
+export type LevelMode =
+  /** Leave the level alone. */
+  | 'off'
+  /** Scale so the loudest sample hits `targetPeak`. */
+  | 'peak'
+  /** Scale so perceived loudness hits `targetLufs`. */
+  | 'loudness';
+
+/**
+ * Everything the user can change without re-running the neural net. One
+ * flat object so it maps straight onto UI state.
+ */
+export interface RenderOptions {
+  // --- denoise blend ---
+  /** 0 = untouched original, 1 = fully denoised. */
+  strength: number;
+  /** High-pass corner in Hz for rumble and DC. 0 disables it. */
+  highPassHz: number;
+
+  // --- enhancement ---
+  /** Presence boost around 3 kHz, dB. This is the "clear" half. */
+  clarityDb: number;
+  /** Low-mid body around 220 Hz, dB. Negative thins out boxy rooms. */
+  warmthDb: number;
+  /** Even out level so quiet passages come up. */
+  compress: boolean;
+
+  // --- output level ---
+  levelMode: LevelMode;
+  /** Target integrated loudness in LUFS when `levelMode` is 'loudness'. */
+  targetLufs: number;
+  /** Peak ceiling, linear, when `levelMode` is 'peak'. */
+  targetPeak: number;
+  /**
+   * Ceiling on makeup gain, dB. Without it a near-silent recording gets
+   * amplified into a wall of hiss instead of a usable voice.
+   */
+  maxGainDb: number;
+  /** Brick-wall limiter after makeup gain. */
+  limiter: boolean;
+}
+
+/** Result of the expensive RNNoise pass; cached and reused across renders. */
+export interface RnnoisePass {
+  /** Denoised channels, already realigned against the dry signal. */
+  wet: Float32Array[];
+  /** Per-frame speech probability, max across channels. */
+  vad: Float32Array;
+  sampleRate: number;
+  frameSize: number;
+}
+
+export interface RenderResult {
+  channels: Float32Array[];
+  sampleRate: number;
+  /**
+   * Drop in RMS across the frames the VAD marked speech-free, measured
+   * after the denoise blend and rumble filter but before any EQ or makeup
+   * gain, so it reflects the denoiser alone. Null when the clip has no
+   * speech-free frames to measure.
+   */
+  noiseReductionDb: number | null;
+  /** Integrated loudness of the original, LUFS. Null if it is silent. */
+  lufsBefore: number | null;
+  /** Integrated loudness of the result, LUFS. */
+  lufsAfter: number | null;
+  /** Makeup gain actually applied, dB. */
+  gainAppliedDb: number;
+  /** Peak gain reduction from the compressor, dB. */
+  compressorReductionDb: number;
+  /** Peak gain reduction from the limiter, dB. */
+  limiterReductionDb: number;
+  /** Peak of the rendered signal, linear. */
+  peak: number;
+}
+
+export const PRESET_NAMES = ['original', 'clean', 'voice', 'loud', 'broadcast'] as const;
+export type PresetName = (typeof PRESET_NAMES)[number];
+
+/**
+ * Starting points rather than a closed set: every control stays live after
+ * a preset is picked.
+ */
+export const PRESETS: Record<PresetName, RenderOptions> = {
+  /** Bypass, for A/B reference. */
+  original: {
+    strength: 0,
+    highPassHz: 0,
+    clarityDb: 0,
+    warmthDb: 0,
+    compress: false,
+    levelMode: 'off',
+    targetLufs: -16,
+    targetPeak: 0.95,
+    maxGainDb: 24,
+    limiter: false,
+  },
+  /** Noise out, level and tone untouched. */
+  clean: {
+    strength: 0.9,
+    highPassHz: 80,
+    clarityDb: 0,
+    warmthDb: 0,
+    compress: false,
+    levelMode: 'peak',
+    targetLufs: -16,
+    targetPeak: 0.95,
+    maxGainDb: 24,
+    limiter: true,
+  },
+  /** Default: quiet, dull speech turned into loud and clear speech. */
+  voice: {
+    strength: 0.9,
+    highPassHz: 85,
+    clarityDb: 3,
+    warmthDb: 1,
+    compress: true,
+    levelMode: 'loudness',
+    targetLufs: -16,
+    targetPeak: 0.95,
+    maxGainDb: 30,
+    limiter: true,
+  },
+  /** Social-video loudness, pushed harder. */
+  loud: {
+    strength: 1,
+    highPassHz: 90,
+    clarityDb: 4.5,
+    warmthDb: 1.5,
+    compress: true,
+    levelMode: 'loudness',
+    targetLufs: -14,
+    targetPeak: 0.95,
+    maxGainDb: 36,
+    limiter: true,
+  },
+  /** EBU R128 delivery target. */
+  broadcast: {
+    strength: 0.85,
+    highPassHz: 80,
+    clarityDb: 2,
+    warmthDb: 0,
+    compress: true,
+    levelMode: 'loudness',
+    targetLufs: -23,
+    targetPeak: 0.95,
+    maxGainDb: 24,
+    limiter: true,
+  },
+};
+
+export const DEFAULT_OPTIONS: RenderOptions = PRESETS.voice;
+
+/** Centre frequencies for the two tone controls. */
+export const CLARITY_HZ = 3000;
+export const WARMTH_HZ = 220;

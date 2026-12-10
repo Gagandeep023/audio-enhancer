@@ -1,0 +1,117 @@
+{
+  "name": "@gagandeep023/audio-enhancer",
+  "version": "0.1.0",
+  "description": "Remove background noise from speech and lift quiet recordings to a real loudness target. RNNoise via WebAssembly, plus an ITU-R BS.1770-4 loudness meter, compressor and zero-latency limiter. Runs in the browser or in Node.",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/types/index.d.ts",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./denoise": {
+      "types": "./dist/types/denoise.d.ts",
+      "import": "./dist/denoise.js",
+      "require": "./dist/denoise.cjs"
+    },
+    "./encode": {
+      "types": "./dist/types/encode.d.ts",
+      "import": "./dist/encode.js",
+      "require": "./dist/encode.cjs"
+    },
+    "./media": {
+      "types": "./dist/types/media/index.d.ts",
+      "import": "./dist/media.js",
+      "require": "./dist/media.cjs"
+    },
+    "./worker": {
+      "types": "./dist/types/worker/index.d.ts",
+      "import": "./dist/worker.js",
+      "require": "./dist/worker.cjs"
+    },
+    "./audio": {
+      "types": "./dist/types/audio/index.d.ts",
+      "import": "./dist/audio.js",
+      "require": "./dist/audio.cjs"
+    },
+    "./denoise.worker.js": "./dist/denoise.worker.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "gagan",
+    "gagandeep",
+    "gagandeep bhatia",
+    "audio-enhancer",
+    "noise-reduction",
+    "noise-suppression",
+    "rnnoise",
+    "denoise",
+    "loudness",
+    "lufs",
+    "ebu-r128",
+    "bs1770",
+    "limiter",
+    "compressor",
+    "speech-enhancement",
+    "webassembly",
+    "web-audio",
+    "typescript"
+  ],
+  "author": "Gagandeep Bhatia <gagandeepbhatia2303@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gagandeep023/audio-enhancer.git",
+    "directory": "packages/audio-enhancer"
+  },
+  "homepage": "https://github.com/Gagandeep023/audio-enhancer#readme",
+  "bugs": {
+    "url": "https://github.com/Gagandeep023/audio-enhancer/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@jitsi/rnnoise-wasm": "^0.2.1"
+  },
+  "peerDependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2"
+  },
+  "peerDependenciesMeta": {
+    "@ffmpeg/ffmpeg": {
+      "optional": true
+    },
+    "@ffmpeg/util": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "tsup": "^8.5.1",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
