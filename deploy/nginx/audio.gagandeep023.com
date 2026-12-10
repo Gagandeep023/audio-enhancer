@@ -3,15 +3,19 @@
 # A purely static site: no backend, no /api proxy. Every stage of the audio
 # pipeline runs in the visitor's browser, so nginx only has to serve files.
 #
-# Install (see deploy/README.md for the full recipe):
+# Install:
+#   sudo cp audio-security-headers.conf /etc/nginx/snippets/
 #   sudo cp audio.gagandeep023.com /etc/nginx/sites-available/
 #   sudo ln -s /etc/nginx/sites-available/audio.gagandeep023.com \
 #              /etc/nginx/sites-enabled/audio.gagandeep023.com
 #   sudo nginx -t && sudo systemctl reload nginx
 #   sudo certbot --nginx -d audio.gagandeep023.com --non-interactive --agree-tos --redirect
 #
-# Unlike the portfolio vhost, this one IS a proper symlink, matching the
-# redmarch / blog / pdf vhosts.
+# certbot rewrites this file in place, adding the listen 443 / ssl_* lines and
+# a second server block that 301s port 80. Those are not reproduced here.
+#
+# Unlike the portfolio vhost, this one IS a proper symlink into sites-enabled,
+# matching the redmarch / blog / pdf vhosts.
 
 server {
     listen 80;
@@ -21,14 +25,13 @@ server {
     root /root/apps/audio-enhancer/dist;
     index index.html;
 
-    # The ffmpeg core alone is 32 MB. Without this nginx would refuse to
-    # serve it in one response on some configurations.
+    # The ffmpeg core alone is 32 MB.
     sendfile on;
     tcp_nopush on;
 
     # Pre-compressed .gz files come from scripts/precompress.mjs at build
     # time. Compressing a 32 MB wasm on every request would burn CPU for a
-    # result that never changes.
+    # result that never changes. Measured: 32 MB -> 10.3 MB on the wire.
     gzip_static on;
 
     gzip on;
@@ -44,16 +47,21 @@ server {
         application/wasm
         image/svg+xml;
 
-    # Older nginx mime.types has no entry for wasm, and the browser refuses
-    # to stream-compile a module served as octet-stream.
-    types {
-        application/wasm wasm;
-    }
+    # NO `types { ... }` block here, deliberately. An nginx types block
+    # REPLACES the inherited MIME map rather than extending it, so declaring
+    # just `application/wasm wasm;` served every other file — index.html
+    # included — as application/octet-stream. With nosniff set, Chrome then
+    # refused to render the page at all and aborted the navigation, while
+    # curl reported a clean 200 because it ignores content types.
+    # nginx >= 1.21 already maps wasm correctly in the stock mime.types.
+
+    include /etc/nginx/snippets/audio-security-headers.conf;
 
     # Vite fingerprints these filenames, so they can never go stale.
     location /assets/ {
         access_log off;
         add_header Cache-Control "public, max-age=31536000, immutable";
+        include /etc/nginx/snippets/audio-security-headers.conf;
         try_files $uri =404;
     }
 
@@ -62,6 +70,7 @@ server {
     location /ffmpeg/ {
         access_log off;
         add_header Cache-Control "public, max-age=2592000";
+        include /etc/nginx/snippets/audio-security-headers.conf;
         try_files $uri =404;
     }
 
@@ -69,16 +78,10 @@ server {
     # at asset hashes that no longer exist.
     location = /index.html {
         add_header Cache-Control "no-cache, must-revalidate";
+        include /etc/nginx/snippets/audio-security-headers.conf;
     }
 
     location / {
         try_files $uri $uri/ /index.html;
     }
-
-    # No third-party anything: the page loads only its own origin. Stated
-    # here as well as in the marketing copy, so the claim is enforced.
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-    add_header Permissions-Policy "microphone=(self), camera=(), geolocation=()" always;
 }

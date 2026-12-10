@@ -150,12 +150,30 @@ Notes specific to this site:
 - `gzip_static on` is doing real work here: it turns the 32 MB ffmpeg core
   into a 10.3 MB transfer without re-compressing it on every request. The
   `.gz` files come from `scripts/postbuild`.
-- `application/wasm` is declared explicitly, because older nginx mime.types
-  does not have it and browsers refuse to stream-compile a module served as
-  `octet-stream`.
+- **There is no `types { ... }` block, deliberately.** An nginx types block
+  *replaces* the inherited MIME map instead of extending it, so declaring
+  `application/wasm wasm;` alone served every other file — `index.html`
+  included — as `application/octet-stream`. With `nosniff` set, Chrome then
+  refused to render the page and aborted the navigation, while `curl`
+  reported a clean 200 because it ignores content types. nginx 1.21+ already
+  maps wasm correctly on its own.
+- **Security headers live in a snippet included at every level**, because
+  nginx's `add_header` inheritance is all-or-nothing: a single `add_header`
+  inside a `location` discards every header inherited from the server block.
+  Setting the CSP once at server level left the HTML document with none.
 - No `/api` proxy. There is no backend, like `pdf.gagandeep023.com`.
 - The vhost ships a CSP of `default-src 'self'`, which enforces the
   no-third-party claim rather than just asserting it.
+
+Verify a deploy with:
+
+```bash
+curl -sI https://audio.gagandeep023.com/ | grep -iE 'content-type|content-security'
+# must be text/html, and the CSP must be present
+curl -sI -H 'Accept-Encoding: gzip' https://audio.gagandeep023.com/ffmpeg/ffmpeg-core.wasm \
+  | grep -iE 'content-type|content-encoding'
+# must be application/wasm + gzip
+```
 
 ## Credit
 
