@@ -25,6 +25,7 @@ import {
   replaceVideoAudio,
 } from '@gagandeep023/audio-enhancer/media';
 
+import { DEFAULT_AUTOTUNE, type AutotuneOptions } from '@gagandeep023/audio-enhancer/autotune';
 import {
   DenoiseClient,
   type EncodeFormatId,
@@ -59,6 +60,19 @@ export interface SessionSource {
   channelCount: number;
 }
 
+export interface AutotuneSlice {
+  options: AutotuneOptions;
+  setOption: <K extends keyof AutotuneOptions>(key: K, value: AutotuneOptions[K]) => void;
+  applied: boolean;
+  running: boolean;
+  error: string | null;
+  progress: number | null;
+  voicedFraction: number;
+  meanCorrectionCents: number;
+  apply: () => Promise<void>;
+  revert: () => Promise<void>;
+}
+
 export interface AudioSession {
   status: SessionStatus;
   error: string | null;
@@ -88,6 +102,7 @@ export interface AudioSession {
   setProcessAsMono: (value: boolean) => void;
 
   exporting: string | null;
+  autotune: AutotuneSlice;
   loadFile: (file: File) => Promise<void>;
   exportAs: (formatId: string) => Promise<void>;
   reset: () => void;
@@ -137,6 +152,13 @@ export function useAudioSession(): AudioSession {
   const [duration, setDuration] = useState(0);
   const [processAsMono, setProcessAsMono] = useState(false);
   const [exporting, setExporting] = useState<string | null>(null);
+  const [tuneOptions, setTuneOptions] = useState<AutotuneOptions>(DEFAULT_AUTOTUNE);
+  const [tuneApplied, setTuneApplied] = useState(false);
+  const [tuneRunning, setTuneRunning] = useState(false);
+  const [tuneError, setTuneError] = useState<string | null>(null);
+  const [tuneProgress, setTuneProgress] = useState<number | null>(null);
+  const [tuneVoiced, setTuneVoiced] = useState(0);
+  const [tuneCents, setTuneCents] = useState(0);
 
   const clientRef = useRef<DenoiseClient | null>(null);
   /** Guards against a stale load finishing after a newer one started. */
@@ -176,6 +198,9 @@ export function useAudioSession(): AudioSession {
   const runRender = useCallback(
     async (next: RenderOptions) => {
       if (!analyzed.current) return;
+      // A plain render discards any pitch correction, because it rebuilds
+      // the processed side from the cached pass.
+      setTuneApplied(false);
       if (renderInFlight.current) {
         renderPending.current = next;
         return;
@@ -427,6 +452,41 @@ export function useAudioSession(): AudioSession {
     [client, options, processedChannels, source],
   );
 
+  const applyAutotune = useCallback(async () => {
+    if (!analyzed.current) return;
+    setTuneRunning(true);
+    setTuneError(null);
+    setTuneProgress(0);
+    try {
+      const result = await client().autotune(options, tuneOptions, (fraction) =>
+        setTuneProgress(fraction),
+      );
+      setPeaksAfter(computePeaks(result.channels, PEAK_BUCKETS));
+      player.setProcessed(player.createBuffer(result.channels, result.stats.sampleRate));
+      setStats(result.stats);
+      setTuneVoiced(result.voicedFraction);
+      setTuneCents(result.meanCorrectionCents);
+      setTuneApplied(true);
+    } catch (cause) {
+      setTuneError(messageOf(cause));
+    } finally {
+      setTuneRunning(false);
+      setTuneProgress(null);
+    }
+  }, [client, options, player, tuneOptions]);
+
+  const revertAutotune = useCallback(async () => {
+    setTuneApplied(false);
+    await runRender(options);
+  }, [options, runRender]);
+
+  const setTuneOption = useCallback(
+    <K extends keyof AutotuneOptions>(key: K, value: AutotuneOptions[K]) => {
+      setTuneOptions((current) => ({ ...current, [key]: value }));
+    },
+    [],
+  );
+
   const preset = useMemo(() => matchPreset(options), [options]);
 
   return {
@@ -453,6 +513,18 @@ export function useAudioSession(): AudioSession {
     processAsMono,
     setProcessAsMono,
     exporting,
+    autotune: {
+      options: tuneOptions,
+      setOption: setTuneOption,
+      applied: tuneApplied,
+      running: tuneRunning,
+      error: tuneError,
+      progress: tuneProgress,
+      voicedFraction: tuneVoiced,
+      meanCorrectionCents: tuneCents,
+      apply: applyAutotune,
+      revert: revertAutotune,
+    },
     loadFile,
     exportAs,
     reset,

@@ -23,6 +23,11 @@
       "import": "./dist/encode.js",
       "require": "./dist/encode.cjs"
     },
+    "./autotune": {
+      "types": "./dist/types/autotune.d.ts",
+      "import": "./dist/autotune.js",
+      "require": "./dist/autotune.cjs"
+    },
     "./transcribe": {
       "types": "./dist/types/transcribe.d.ts",
       "import": "./dist/transcribe.js",

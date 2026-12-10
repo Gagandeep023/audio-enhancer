@@ -1,3 +1,4 @@
+import type { AutotuneOptions } from '../engine/autotune';
 import type { RenderOptions, RenderResult } from '../engine/types';
 
 /** Everything a render reports except the audio itself. */
@@ -5,7 +6,7 @@ export type RenderStats = Omit<RenderResult, 'channels'>;
 
 export type EncodeFormatId = 'wav16' | 'wav24' | 'mp3-192' | 'mp3-320';
 
-export type WorkerStage = 'analyze' | 'render' | 'encode';
+export type WorkerStage = 'analyze' | 'render' | 'encode' | 'autotune';
 
 export type WorkerRequest =
   /**
@@ -22,6 +23,16 @@ export type WorkerRequest =
    * mean holding another full copy of it.
    */
   | { type: 'encode'; id: number; options: RenderOptions; format: EncodeFormatId }
+  /**
+   * Renders, then retunes. Kept out of `render` because PSOLA runs at only
+   * a few times realtime, so it must not fire on every slider move.
+   */
+  | {
+      type: 'autotune';
+      id: number;
+      options: RenderOptions;
+      autotune: AutotuneOptions;
+    }
   /** Drops the cached audio so its memory comes back. */
   | { type: 'release'; id: number };
 
@@ -38,6 +49,14 @@ export type WorkerResponse =
       dryLufs: number | null;
     }
   | { type: 'rendered'; id: number; channels: Float32Array[]; stats: RenderStats }
+  | {
+      type: 'autotuned';
+      id: number;
+      channels: Float32Array[];
+      stats: RenderStats;
+      voicedFraction: number;
+      meanCorrectionCents: number;
+    }
   | { type: 'encoded'; id: number; data: Uint8Array; mimeType: string; extension: string }
   | { type: 'released'; id: number }
   | { type: 'error'; id: number; message: string };

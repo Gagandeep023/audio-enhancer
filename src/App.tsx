@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import styles from './App.module.css';
+import { Autotune } from './components/Autotune';
 import { Controls } from './components/Controls';
 import { Dropzone } from './components/Dropzone';
 import { ExportBar } from './components/ExportBar';
@@ -137,6 +138,8 @@ export default function App() {
                   exporting={session.exporting}
                   onExport={(formatId) => void session.exportAs(formatId)}
                 />
+
+                <Autotune state={session.autotune} disabled={!interactive} />
 
                 <Transcribe
                   transcription={transcription}

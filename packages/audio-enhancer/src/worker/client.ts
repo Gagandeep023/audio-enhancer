@@ -1,3 +1,4 @@
+import type { AutotuneOptions } from '../engine/autotune';
 import type { RenderOptions } from '../engine/types';
 import type {
   EncodeFormatId,
@@ -184,6 +185,29 @@ export class DenoiseClient {
       data: response.data,
       mimeType: response.mimeType,
       extension: response.extension,
+    };
+  }
+
+  /**
+   * Renders and retunes in one trip. Separate from `render` because PSOLA
+   * is orders of magnitude slower than the mixing chain and must not be on
+   * the live-update path.
+   */
+  async autotune(
+    options: RenderOptions,
+    autotuneOptions: AutotuneOptions,
+    onProgress?: ProgressHandler,
+  ): Promise<RenderOutput & { voicedFraction: number; meanCorrectionCents: number }> {
+    const response = await this.send<Extract<WorkerResponse, { type: 'autotuned' }>>(
+      { type: 'autotune', options, autotune: autotuneOptions },
+      [],
+      onProgress,
+    );
+    return {
+      channels: response.channels,
+      stats: response.stats,
+      voicedFraction: response.voicedFraction,
+      meanCorrectionCents: response.meanCorrectionCents,
     };
   }
 

@@ -5,6 +5,7 @@ export default defineConfig({
     index: 'src/index.ts',
     denoise: 'src/denoise.ts',
     encode: 'src/encode.ts',
+    autotune: 'src/autotune.ts',
     transcribe: 'src/transcribe.ts',
     media: 'src/media/index.ts',
     worker: 'src/worker/index.ts',

@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { autotune } from '../engine/autotune';
 import { runRnnoise } from '../engine/denoise';
 import { integratedLoudness } from '../engine/loudness';
 import { encodeMp3 } from '../engine/mp3';
@@ -129,6 +130,31 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
             extension: target.extension,
           },
           [data.buffer],
+        );
+        break;
+      }
+
+      case 'autotune': {
+        const state = requirePass();
+        const onProgress = throttledProgress(request.id, 'autotune');
+        onProgress(0);
+        const rendered = render(state.dry, state.pass, request.options, { dryLufs });
+        onProgress(0.3);
+        const tuned = autotune(rendered.channels, request.autotune, rendered.sampleRate);
+        onProgress(1);
+        // The rendered audio is superseded by the tuned copy; only its
+        // measurements travel back.
+        const { channels: _discarded, ...stats } = rendered;
+        post(
+          {
+            type: 'autotuned',
+            id: request.id,
+            channels: tuned.channels,
+            stats,
+            voicedFraction: tuned.voicedFraction,
+            meanCorrectionCents: tuned.meanCorrectionCents,
+          },
+          tuned.channels.map((c) => c.buffer),
         );
         break;
       }
