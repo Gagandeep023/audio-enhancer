@@ -215,8 +215,10 @@ export function Transcribe({
 
         {!transcript && !running && !error && (
           <div className={styles.empty}>
-            Runs a Whisper speech model inside this tab. The model is fetched
-            once and cached; your audio still never leaves the machine.
+            Runs a Whisper speech model inside this tab. The model itself is
+            downloaded from Hugging Face the first time and then cached by
+            the browser, so this one feature needs the network; your audio
+            is never part of that, and never leaves the machine.
           </div>
         )}
 

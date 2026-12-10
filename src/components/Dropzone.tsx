@@ -165,9 +165,11 @@ export function Dropzone({
             No upload, no account
           </h3>
           <p>
-            There is no server to send anything to. That also means no file
-            size ceiling beyond what your own machine's memory allows, and it
-            keeps working with the network switched off.
+            There is no server to send anything to, so there is no file size
+            ceiling beyond what your own machine's memory allows. Cleaning
+            up works offline once the page has loaded. Transcription is the
+            one exception: it downloads a speech model the first time, and
+            even then your audio stays here.
           </p>
         </div>
       </div>

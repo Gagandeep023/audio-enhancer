@@ -8,7 +8,7 @@
  * 20 MB of extra transfer.
  */
 import { createReadStream, createWriteStream } from 'node:fs';
-import { readdir, stat } from 'node:fs/promises';
+import { readdir, rm, stat } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
@@ -31,12 +31,27 @@ async function* walk(directory) {
   }
 }
 
+/**
+ * Emitted by the bundler because onnxruntime-web references it statically,
+ * but never actually requested: the runtime loads its wasm from its own
+ * pinned jsDelivr URL instead. Verified in the browser network log.
+ * Shipping it would be 34 MB of bytes nothing ever asks for.
+ */
+const NEVER_SERVED = /ort-wasm-.*\.wasm$/;
+
 let count = 0;
 let saved = 0;
+let dropped = 0;
 
 try {
   for await (const path of walk(dist)) {
     if (path.endsWith('.gz')) continue;
+    if (NEVER_SERVED.test(path)) {
+      const { size } = await stat(path);
+      await rm(path);
+      dropped += size;
+      continue;
+    }
     if (!COMPRESSIBLE.has(extname(path))) continue;
 
     const { size } = await stat(path);
@@ -59,6 +74,9 @@ try {
     }
   }
   console.log(`precompress: ${count} files, ${(saved / 1e6).toFixed(1)} MB saved on the wire`);
+  if (dropped > 0) {
+    console.log(`           : dropped ${(dropped / 1e6).toFixed(1)} MB of unreferenced wasm`);
+  }
 } catch (error) {
   if (error.code === 'ENOENT') {
     console.error('precompress: dist/ not found. Run the build first.');
