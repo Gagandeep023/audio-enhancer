@@ -12,7 +12,7 @@
     "prebuild": "npm run build -w @gagandeep023/audio-enhancer && node scripts/copy-ffmpeg.mjs",
     "test": "npm test -w @gagandeep023/audio-enhancer",
     "test:watch": "npm run test:watch -w @gagandeep023/audio-enhancer",
-    "postbuild": "node scripts/precompress.mjs"
+    "postbuild": "node scripts/prerender-routes.mjs && node scripts/precompress.mjs"
   },
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",
