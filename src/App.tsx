@@ -11,16 +11,19 @@ import { Recorder } from './components/Recorder';
 import { StatsPanel } from './components/StatsPanel';
 import { Transcribe } from './components/Transcribe';
 import { Transport } from './components/Transport';
+import { VoiceStudio } from './components/VoiceStudio';
 import { Waveform } from './components/Waveform';
 import { useAudioSession } from './hooks/useAudioSession';
 import { useTranscription } from './hooks/useTranscription';
+import { useVoiceStudio } from './hooks/useVoiceStudio';
 import { isRecordingSupported } from '@gagandeep023/audio-enhancer/media';
 
-type View = 'upload' | 'record' | 'studio';
+type View = 'upload' | 'record' | 'speak' | 'studio';
 
 export default function App() {
   const session = useAudioSession();
   const transcription = useTranscription(session.player);
+  const voice = useVoiceStudio();
   const [view, setView] = useState<View>('upload');
 
   const loadFile = useCallback(
@@ -59,7 +62,7 @@ export default function App() {
             <LockIcon />
             Runs in your browser
           </span>
-          {view === 'studio' && (
+          {(view === 'studio' || view === 'speak') && (
             <button type="button" className={styles.startOver} onClick={startOver}>
               Start over
             </button>
@@ -79,12 +82,22 @@ export default function App() {
           <Dropzone
             onFile={loadFile}
             onRecord={() => setView('record')}
+            onSpeak={() => setView('speak')}
             recordingSupported={isRecordingSupported()}
           />
         )}
 
         {view === 'record' && (
           <Recorder onRecorded={loadFile} onCancel={() => setView('upload')} />
+        )}
+
+        {view === 'speak' && (
+          <>
+            <button type="button" className={styles.startOver} onClick={() => setView('upload')}>
+              Back
+            </button>
+            <VoiceStudio state={voice} />
+          </>
         )}
 
         {view === 'studio' && (

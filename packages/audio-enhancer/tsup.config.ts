@@ -6,6 +6,7 @@ export default defineConfig({
     denoise: 'src/denoise.ts',
     encode: 'src/encode.ts',
     autotune: 'src/autotune.ts',
+    voice: 'src/voice.ts',
     transcribe: 'src/transcribe.ts',
     media: 'src/media/index.ts',
     worker: 'src/worker/index.ts',
@@ -15,6 +16,7 @@ export default defineConfig({
     // file sitting next to the client in dist/.
     'denoise.worker': 'src/worker/denoise.worker.ts',
     'transcribe.worker': 'src/worker/transcribe.worker.ts',
+    'voice.worker': 'src/worker/voice.worker.ts',
   },
   format: ['esm', 'cjs'],
   // Declarations come from this package's own tsc instead of tsup's
@@ -33,5 +35,7 @@ export default defineConfig({
     '@breezystack/lamejs',
     '@jitsi/rnnoise-wasm',
     '@huggingface/transformers',
+    'kokoro-js',
+    'onnxruntime-web',
   ],
 });

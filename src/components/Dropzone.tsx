@@ -11,6 +11,7 @@ import {
 interface DropzoneProps {
   onFile: (file: File) => void;
   onRecord: () => void;
+  onSpeak: () => void;
   disabled?: boolean;
   recordingSupported: boolean;
 }
@@ -18,6 +19,7 @@ interface DropzoneProps {
 export function Dropzone({
   onFile,
   onRecord,
+  onSpeak,
   disabled,
   recordingSupported,
 }: DropzoneProps) {
@@ -110,6 +112,15 @@ export function Dropzone({
               Record from a microphone
             </button>
           )}
+          <button
+            type="button"
+            className={styles.secondary}
+            disabled={disabled}
+            onClick={onSpeak}
+          >
+            <WaveIcon />
+            Make speech from text
+          </button>
         </div>
 
         <input

@@ -28,6 +28,11 @@
       "import": "./dist/autotune.js",
       "require": "./dist/autotune.cjs"
     },
+    "./voice": {
+      "types": "./dist/types/voice.d.ts",
+      "import": "./dist/voice.js",
+      "require": "./dist/voice.cjs"
+    },
     "./transcribe": {
       "types": "./dist/types/transcribe.d.ts",
       "import": "./dist/transcribe.js",
@@ -50,7 +55,8 @@
     },
     "./denoise.worker.js": "./dist/denoise.worker.js",
     "./package.json": "./package.json",
-    "./transcribe.worker.js": "./dist/transcribe.worker.js"
+    "./transcribe.worker.js": "./dist/transcribe.worker.js",
+    "./voice.worker.js": "./dist/voice.worker.js"
   },
   "files": [
     "dist",
@@ -104,13 +110,16 @@
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
-    "@huggingface/transformers": "^4.3.2",
-    "@jitsi/rnnoise-wasm": "^0.2.1"
+    "@huggingface/transformers": "^4.0.0",
+    "@jitsi/rnnoise-wasm": "^0.2.1",
+    "kokoro-js": "^1.2.1",
+    "onnxruntime-web": "^1.31.1"
   },
   "peerDependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
-    "@huggingface/transformers": "^4.0.0"
+    "@huggingface/transformers": "^4.0.0",
+    "kokoro-js": "^1.2.1"
   },
   "peerDependenciesMeta": {
     "@ffmpeg/ffmpeg": {
@@ -120,6 +129,12 @@
       "optional": true
     },
     "@huggingface/transformers": {
+      "optional": true
+    },
+    "kokoro-js": {
+      "optional": true
+    },
+    "onnxruntime-web": {
       "optional": true
     }
   },

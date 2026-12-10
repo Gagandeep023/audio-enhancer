@@ -20,6 +20,8 @@
     "@ffmpeg/util": "^0.12.2",
     "@gagandeep023/audio-enhancer": "*",
     "@huggingface/transformers": "^4.3.2",
+    "kokoro-js": "^1.2.1",
+    "onnxruntime-web": "^1.31.0-dev.20260914-8d85527a0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
