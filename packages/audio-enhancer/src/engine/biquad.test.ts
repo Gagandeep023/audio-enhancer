@@ -97,3 +97,44 @@ describe('Biquad state', () => {
     expect(Array.from(again.subarray(0, 50))).toEqual(Array.from(fresh.subarray(0, 50)));
   });
 });
+
+describe('Biquad.lowShelf', () => {
+  const toDb2 = (x: number) => 20 * Math.log10(x);
+
+  it('reaches its nominal gain well below the corner', () => {
+    for (const gain of [-12, -6, 6]) {
+      const filter = Biquad.lowShelf(SAMPLE_RATE, 130, gain);
+      expect(toDb2(filter.magnitudeAt(SAMPLE_RATE, 20))).toBeCloseTo(gain, 0);
+    }
+  });
+
+  it('is unity well above the corner, so it does not touch the voice', () => {
+    const filter = Biquad.lowShelf(SAMPLE_RATE, 130, -10);
+    expect(toDb2(filter.magnitudeAt(SAMPLE_RATE, 1000))).toBeCloseTo(0, 1);
+    expect(toDb2(filter.magnitudeAt(SAMPLE_RATE, 3000))).toBeCloseTo(0, 1);
+  });
+
+  it('sits at half the gain on the corner itself', () => {
+    const filter = Biquad.lowShelf(SAMPLE_RATE, 130, -12);
+    expect(toDb2(filter.magnitudeAt(SAMPLE_RATE, 130))).toBeCloseTo(-6, 0);
+  });
+
+  it('actually cuts a real low tone while leaving a mid tone alone', () => {
+    const low = sine(1, 60, 0.3);
+    const mid = sine(1, 1000, 0.3);
+    const before = rms(low, 4800);
+    Biquad.lowShelf(SAMPLE_RATE, 130, -12).processInPlace(low);
+    Biquad.lowShelf(SAMPLE_RATE, 130, -12).processInPlace(mid);
+    expect(toDb2(rms(low, 4800) / before)).toBeLessThan(-9);
+    expect(toDb2(rms(mid, 4800) / before)).toBeCloseTo(0, 1);
+  });
+
+  it('differs from the warmth bell: a shelf keeps cutting below its corner', () => {
+    // The bell returns to unity below its centre; the shelf does not. This
+    // is precisely why a bell at 220 Hz is not a bass control.
+    const bell = Biquad.peaking(SAMPLE_RATE, 220, 0.8, -10);
+    const shelf = Biquad.lowShelf(SAMPLE_RATE, 130, -10);
+    expect(toDb2(bell.magnitudeAt(SAMPLE_RATE, 40))).toBeGreaterThan(-2);
+    expect(toDb2(shelf.magnitudeAt(SAMPLE_RATE, 40))).toBeLessThan(-9);
+  });
+});

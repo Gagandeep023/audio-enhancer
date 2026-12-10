@@ -29,6 +29,7 @@ export {
 } from './engine/constants';
 
 export {
+  BASS_HZ,
   CLARITY_HZ,
   DEFAULT_OPTIONS,
   PRESET_NAMES,

@@ -159,6 +159,23 @@ export function Controls({
 
         <div className={styles.group}>
           <div className={styles.groupTitle}>Tone</div>
+          <div className={styles.controlNote} style={{ marginBottom: 14 }}>
+            Three controls reach the low end and they are not the same thing:
+            the rumble filter removes, Bass tilts everything below 130 Hz, and
+            Warmth is a narrow bell on 220 Hz body.
+          </div>
+
+          <Slider
+            label="Bass"
+            value={options.bassDb}
+            min={-15}
+            max={6}
+            step={0.5}
+            disabled={disabled}
+            format={(v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`}
+            note="A shelf under 130 Hz, tilting the whole bottom end. Pull it down if the result sounds heavy or boomy: loudness targeting discounts low frequencies when it measures, so a bass-heavy recording gets pushed harder than it sounds."
+            onChange={(value) => onChange('bassDb', value)}
+          />
 
           <Slider
             label="Clarity"

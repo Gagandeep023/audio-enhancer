@@ -1,5 +1,5 @@
 import { Biquad } from './biquad';
-import { CLARITY_HZ, WARMTH_HZ } from './types';
+import { BASS_HZ, CLARITY_HZ, WARMTH_HZ } from './types';
 import { noiseFloorRms } from './measure';
 import { DEFAULT_LIMITER, VOICE_COMPRESSOR, compress, limit } from './dynamics';
 import { applyGain, clampInPlace, fromDb, normalizePeak, peakOf, toDb } from './gain';
@@ -82,6 +82,12 @@ export function render(
     ...DEFAULT_ROOM,
     depthDb: options.roomDb ?? 0,
   });
+
+  if (options.bassDb) {
+    for (const ch of out) {
+      Biquad.lowShelf(sampleRate, BASS_HZ, options.bassDb).processInPlace(ch);
+    }
+  }
 
   if (options.clarityDb !== 0) {
     const freq = Math.min(CLARITY_HZ, nyquist * 0.9);

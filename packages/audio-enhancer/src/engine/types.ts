@@ -30,6 +30,12 @@ export interface RenderOptions {
   roomDb: number;
 
   // --- enhancement ---
+  /**
+   * Low shelf below BASS_HZ, dB. Tilts the whole bottom end, which is what
+   * people mean by bass. Distinct from `warmthDb`, a narrow bell on low-mid
+   * body, and from `highPassHz`, which removes rather than shapes.
+   */
+  bassDb: number;
   /** Presence boost around 3 kHz, dB. This is the "clear" half. */
   clarityDb: number;
   /** Low-mid body around 220 Hz, dB. Negative thins out boxy rooms. */
@@ -103,6 +109,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     // Bypass means bypass: order is irrelevant with the filter switched off.
     highPassOrder: 2,
     roomDb: 0,
+    bassDb: 0,
     clarityDb: 0,
     warmthDb: 0,
     compress: false,
@@ -118,6 +125,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     highPassHz: 80,
     highPassOrder: 4,
     roomDb: 0,
+    bassDb: 0,
     clarityDb: 0,
     warmthDb: 0,
     compress: false,
@@ -133,6 +141,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     highPassHz: 85,
     highPassOrder: 4,
     roomDb: 6,
+    bassDb: 0,
     clarityDb: 3,
     warmthDb: 0,
     compress: true,
@@ -148,6 +157,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     highPassHz: 95,
     highPassOrder: 4,
     roomDb: 9,
+    bassDb: 0,
     clarityDb: 4.5,
     warmthDb: 0,
     compress: true,
@@ -163,6 +173,7 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
     highPassHz: 80,
     highPassOrder: 4,
     roomDb: 0,
+    bassDb: 0,
     clarityDb: 2,
     warmthDb: 0,
     compress: true,
@@ -176,6 +187,8 @@ export const PRESETS: Record<PresetName, RenderOptions> = {
 
 export const DEFAULT_OPTIONS: RenderOptions = PRESETS.voice;
 
-/** Centre frequencies for the two tone controls. */
+/** Centre frequencies for the tone controls. */
 export const CLARITY_HZ = 3000;
 export const WARMTH_HZ = 220;
+/** Low-shelf corner. Below the voice fundamental, above the rumble filter. */
+export const BASS_HZ = 130;

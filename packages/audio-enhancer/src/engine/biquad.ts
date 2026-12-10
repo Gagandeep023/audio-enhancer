@@ -122,6 +122,30 @@ export class Biquad {
     );
   }
 
+  /**
+   * RBJ cookbook low shelf. Lifts or drops everything below `freq`.
+   *
+   * This is what people mean by "bass": a tilt of the whole bottom end,
+   * unlike the peaking bell at 220 Hz, which only touches low-mid body, and
+   * unlike the high-pass, which removes rather than shapes.
+   */
+  static lowShelf(sampleRate: number, freq: number, gainDb: number, slope = 1): Biquad {
+    const A = 10 ** (gainDb / 40);
+    const w0 = (2 * Math.PI * freq) / sampleRate;
+    const cos = Math.cos(w0);
+    const alpha =
+      (Math.sin(w0) / 2) * Math.sqrt((A + 1 / A) * (1 / slope - 1) + 2);
+    const twoSqrtAAlpha = 2 * Math.sqrt(A) * alpha;
+    const a0 = A + 1 + (A - 1) * cos + twoSqrtAAlpha;
+    return new Biquad(
+      (A * (A + 1 - (A - 1) * cos + twoSqrtAAlpha)) / a0,
+      (2 * A * (A - 1 - (A + 1) * cos)) / a0,
+      (A * (A + 1 - (A - 1) * cos - twoSqrtAAlpha)) / a0,
+      (-2 * (A - 1 + (A + 1) * cos)) / a0,
+      (A + 1 + (A - 1) * cos - twoSqrtAAlpha) / a0,
+    );
+  }
+
   /** RBJ cookbook high shelf. `slope` of 1 is the maximally steep non-peaking case. */
   static highShelf(sampleRate: number, freq: number, gainDb: number, slope = 1): Biquad {
     const A = 10 ** (gainDb / 40);
