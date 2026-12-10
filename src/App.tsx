@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import styles from './App.module.css';
 import { Autotune } from './components/Autotune';
 import { Controls } from './components/Controls';
@@ -16,6 +16,7 @@ import { Waveform } from './components/Waveform';
 import { useAudioSession } from './hooks/useAudioSession';
 import { useTranscription } from './hooks/useTranscription';
 import { useVoiceStudio } from './hooks/useVoiceStudio';
+import { ROUTES, useRoute } from './hooks/useRoute';
 import { isRecordingSupported } from '@gagandeep023/audio-enhancer/media';
 
 type View = 'upload' | 'record' | 'speak' | 'studio';
@@ -24,17 +25,30 @@ export default function App() {
   const session = useAudioSession();
   const transcription = useTranscription(session.player);
   const voice = useVoiceStudio();
-  const [view, setView] = useState<View>('upload');
-  const [intent, setIntent] = useState<Intent>('enhance');
+  const route = useRoute();
+
+  /**
+   * Both derived from the URL rather than mirrored into state, so back,
+   * forward and a pasted link all behave without an effect keeping two
+   * copies in step. A loaded file turns the file-shaped routes into the
+   * studio; /speak and /record have nothing to do with a file.
+   */
+  const intent: Intent = ROUTES[route.path].intent;
+  const routeView = ROUTES[route.path].view as View;
+  const view: View =
+    session.source && routeView === 'upload' ? 'studio' : routeView;
 
   const loadFile = useCallback(
     (file: File, picked: Intent = 'enhance') => {
-      setIntent(picked);
-      setView('studio');
+      // Reflect the choice in the URL; the view follows from it.
+      route.go(
+        picked === 'transcribe' ? '/transcribe' : picked === 'pitch' ? '/pitch' : '/enhance',
+        true,
+      );
       transcription.clear();
       void session.loadFile(file);
     },
-    [session, transcription],
+    [route, session, transcription],
   );
 
   // Reveal whichever panel the visitor asked for. Transcription and pitch
@@ -52,8 +66,8 @@ export default function App() {
   const startOver = useCallback(() => {
     session.reset();
     transcription.clear();
-    setView('upload');
-  }, [session, transcription]);
+    route.go('/');
+  }, [route, session, transcription]);
 
   const busy =
     session.status === 'decoding' ||
@@ -99,20 +113,21 @@ export default function App() {
 
         {view === 'upload' && (
           <Dropzone
+            activeIntent={intent}
             onFile={loadFile}
-            onRecord={() => setView('record')}
-            onSpeak={() => setView('speak')}
+            onRecord={() => route.go('/record')}
+            onSpeak={() => route.go('/speak')}
             recordingSupported={isRecordingSupported()}
           />
         )}
 
         {view === 'record' && (
-          <Recorder onRecorded={loadFile} onCancel={() => setView('upload')} />
+          <Recorder onRecorded={loadFile} onCancel={() => route.go('/')} />
         )}
 
         {view === 'speak' && (
           <>
-            <button type="button" className={styles.startOver} onClick={() => setView('upload')}>
+            <button type="button" className={styles.startOver} onClick={() => route.go('/')}>
               Back
             </button>
             <VoiceStudio state={voice} />

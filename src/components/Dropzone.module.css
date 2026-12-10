@@ -157,3 +157,10 @@
 .pitchIcon {
   color: var(--accent);
 }
+
+/* The button the URL preselected, so a deep link explains itself. */
+.secondaryActive {
+  border-color: var(--accent-dim);
+  background: var(--accent-wash);
+  color: var(--accent);
+}

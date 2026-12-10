@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './Dropzone.module.css';
 import { LockIcon, MicIcon, TextIcon, TuneIcon, UploadIcon, WaveIcon } from './Icons';
 import {
@@ -12,6 +12,8 @@ import {
 export type Intent = 'enhance' | 'transcribe' | 'pitch';
 
 interface DropzoneProps {
+  /** Preselected by the URL, so a deep link says what it is for. */
+  activeIntent?: Intent;
   onFile: (file: File, intent: Intent) => void;
   onRecord: () => void;
   onSpeak: () => void;
@@ -20,6 +22,7 @@ interface DropzoneProps {
 }
 
 export function Dropzone({
+  activeIntent = 'enhance',
   onFile,
   onRecord,
   onSpeak,
@@ -37,7 +40,12 @@ export function Dropzone({
 
   // Remembers which button opened the picker, so the file lands on the
   // panel the visitor actually wanted rather than the default one.
-  const intentRef = useRef<Intent>('enhance');
+  const intentRef = useRef<Intent>(activeIntent);
+  // A pasted /transcribe link should still do the right thing if the
+  // visitor drags a file in rather than using the button.
+  useEffect(() => {
+    intentRef.current = activeIntent;
+  }, [activeIntent]);
 
   const accept = useCallback(
     (file: File | undefined) => {
@@ -91,7 +99,6 @@ export function Dropzone({
           event.preventDefault();
           dragDepth.current = 0;
           setDragging(false);
-          intentRef.current = 'enhance';
           accept(event.dataTransfer.files[0]);
         }}
       >
@@ -127,7 +134,7 @@ export function Dropzone({
           )}
           <button
             type="button"
-            className={styles.secondary}
+            className={`${styles.secondary} ${activeIntent === 'transcribe' ? styles.secondaryActive : ''}`}
             disabled={disabled}
             onClick={() => pick('transcribe')}
           >
@@ -145,7 +152,7 @@ export function Dropzone({
           </button>
           <button
             type="button"
-            className={styles.secondary}
+            className={`${styles.secondary} ${activeIntent === 'pitch' ? styles.secondaryActive : ''}`}
             disabled={disabled}
             onClick={() => pick('pitch')}
           >
