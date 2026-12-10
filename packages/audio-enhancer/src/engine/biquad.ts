@@ -44,6 +44,45 @@ export class Biquad {
     );
   }
 
+  /** RBJ cookbook low-pass, the mirror of highPass. */
+  static lowPass(sampleRate: number, freq: number, q = Math.SQRT1_2): Biquad {
+    const w0 = (2 * Math.PI * freq) / sampleRate;
+    const cos = Math.cos(w0);
+    const alpha = Math.sin(w0) / (2 * q);
+    const a0 = 1 + alpha;
+    return new Biquad(
+      ((1 - cos) / 2) / a0,
+      (1 - cos) / a0,
+      ((1 - cos) / 2) / a0,
+      (-2 * cos) / a0,
+      (1 - alpha) / a0,
+    );
+  }
+
+  /**
+   * Cascade of biquads forming a Butterworth low-pass of the given order.
+   *
+   * A single biquad rolls off at only 12 dB/octave, which is not enough to
+   * keep content above the new Nyquist out of the band when decimating.
+   * Each stage takes its own Q from the Butterworth pole positions; using
+   * 0.707 for every stage would give a droopy, non-flat passband instead.
+   */
+  static butterworthLowPass(
+    sampleRate: number,
+    freq: number,
+    order: number,
+  ): Biquad[] {
+    if (order % 2 !== 0 || order < 2) {
+      throw new Error('Butterworth cascade needs an even order of at least 2');
+    }
+    const stages = order / 2;
+    return Array.from({ length: stages }, (_, k) => {
+      // Pole angles are evenly spaced around the unit circle's left half.
+      const theta = (Math.PI * (2 * k + 1)) / (2 * order);
+      return Biquad.lowPass(sampleRate, freq, 1 / (2 * Math.sin(theta)));
+    });
+  }
+
   /** RBJ cookbook peaking EQ. `gainDb` boosts or cuts around `freq`. */
   static peaking(sampleRate: number, freq: number, q: number, gainDb: number): Biquad {
     const A = 10 ** (gainDb / 40);

@@ -8,29 +8,34 @@ import { AlertIcon, LockIcon, WaveIcon } from './components/Icons';
 import { Progress } from './components/Progress';
 import { Recorder } from './components/Recorder';
 import { StatsPanel } from './components/StatsPanel';
+import { Transcribe } from './components/Transcribe';
 import { Transport } from './components/Transport';
 import { Waveform } from './components/Waveform';
 import { useAudioSession } from './hooks/useAudioSession';
+import { useTranscription } from './hooks/useTranscription';
 import { isRecordingSupported } from '@gagandeep023/audio-enhancer/media';
 
 type View = 'upload' | 'record' | 'studio';
 
 export default function App() {
   const session = useAudioSession();
+  const transcription = useTranscription(session.player);
   const [view, setView] = useState<View>('upload');
 
   const loadFile = useCallback(
     (file: File) => {
       setView('studio');
+      transcription.clear();
       void session.loadFile(file);
     },
-    [session],
+    [session, transcription],
   );
 
   const startOver = useCallback(() => {
     session.reset();
+    transcription.clear();
     setView('upload');
-  }, [session]);
+  }, [session, transcription]);
 
   const busy =
     session.status === 'decoding' ||
@@ -125,12 +130,22 @@ export default function App() {
             />
 
             {session.source && (
-              <ExportBar
-                kind={session.source.kind}
-                disabled={!interactive}
-                exporting={session.exporting}
-                onExport={(formatId) => void session.exportAs(formatId)}
-              />
+              <>
+                <ExportBar
+                  kind={session.source.kind}
+                  disabled={!interactive}
+                  exporting={session.exporting}
+                  onExport={(formatId) => void session.exportAs(formatId)}
+                />
+
+                <Transcribe
+                  transcription={transcription}
+                  baseName={session.source.name.replace(/\.[^.]+$/, '')}
+                  currentTime={session.currentTime}
+                  disabled={!interactive}
+                  onSeek={(seconds) => session.player.seek(seconds)}
+                />
+              </>
             )}
           </>
         )}

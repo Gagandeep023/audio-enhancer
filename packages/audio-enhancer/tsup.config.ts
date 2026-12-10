@@ -5,6 +5,7 @@ export default defineConfig({
     index: 'src/index.ts',
     denoise: 'src/denoise.ts',
     encode: 'src/encode.ts',
+    transcribe: 'src/transcribe.ts',
     media: 'src/media/index.ts',
     worker: 'src/worker/index.ts',
     audio: 'src/audio/index.ts',
@@ -12,6 +13,7 @@ export default defineConfig({
     // `new URL('./denoise.worker.js', import.meta.url)` resolves to a real
     // file sitting next to the client in dist/.
     'denoise.worker': 'src/worker/denoise.worker.ts',
+    'transcribe.worker': 'src/worker/transcribe.worker.ts',
   },
   format: ['esm', 'cjs'],
   // Declarations come from this package's own tsc instead of tsup's
@@ -24,5 +26,11 @@ export default defineConfig({
   minify: false,
   // Left external so a consumer gets one copy, and so the 1.9 MB rnnoise
   // module is not inlined into every entry that transitively touches it.
-  external: ['@ffmpeg/ffmpeg', '@ffmpeg/util', '@breezystack/lamejs', '@jitsi/rnnoise-wasm'],
+  external: [
+    '@ffmpeg/ffmpeg',
+    '@ffmpeg/util',
+    '@breezystack/lamejs',
+    '@jitsi/rnnoise-wasm',
+    '@huggingface/transformers',
+  ],
 });

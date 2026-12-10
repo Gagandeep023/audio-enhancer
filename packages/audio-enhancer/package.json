@@ -23,6 +23,11 @@
       "import": "./dist/encode.js",
       "require": "./dist/encode.cjs"
     },
+    "./transcribe": {
+      "types": "./dist/types/transcribe.d.ts",
+      "import": "./dist/transcribe.js",
+      "require": "./dist/transcribe.cjs"
+    },
     "./media": {
       "types": "./dist/types/media/index.d.ts",
       "import": "./dist/media.js",
@@ -39,7 +44,8 @@
       "require": "./dist/audio.cjs"
     },
     "./denoise.worker.js": "./dist/denoise.worker.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./transcribe.worker.js": "./dist/transcribe.worker.js"
   },
   "files": [
     "dist",
@@ -93,17 +99,22 @@
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
+    "@huggingface/transformers": "^4.3.2",
     "@jitsi/rnnoise-wasm": "^0.2.1"
   },
   "peerDependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",
-    "@ffmpeg/util": "^0.12.2"
+    "@ffmpeg/util": "^0.12.2",
+    "@huggingface/transformers": "^4.0.0"
   },
   "peerDependenciesMeta": {
     "@ffmpeg/ffmpeg": {
       "optional": true
     },
     "@ffmpeg/util": {
+      "optional": true
+    },
+    "@huggingface/transformers": {
       "optional": true
     }
   },

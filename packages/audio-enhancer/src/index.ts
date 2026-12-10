@@ -66,3 +66,21 @@ export { integratedLoudness, kWeight } from './engine/loudness';
 
 // WAV stays here: it is a hand-written reader/writer with no dependencies.
 export { decodeWav, encodeWav, type DecodedWav, type WavBitDepth } from './engine/wav';
+
+export {
+  SPEECH_SAMPLE_RATE,
+  downmixToMono,
+  downsampleToSpeechRate,
+} from './engine/resample';
+
+export {
+  TRANSCRIPT_FORMATS,
+  formatTranscript,
+  toPlainText,
+  toSrt,
+  toVtt,
+  wordCount,
+  type Transcript,
+  type TranscriptFormat,
+  type TranscriptSegment,
+} from './engine/transcript';
