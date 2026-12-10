@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import styles from './Dropzone.module.css';
-import { LockIcon, MicIcon, UploadIcon, WaveIcon } from './Icons';
+import { LockIcon, MicIcon, TextIcon, TuneIcon, UploadIcon, WaveIcon } from './Icons';
 import {
   ACCEPT_ATTRIBUTE,
   AUDIO_EXTENSIONS,
@@ -8,8 +8,11 @@ import {
   isRecognized,
 } from '@gagandeep023/audio-enhancer/media';
 
+/** What the visitor came to do, so the right panel can be revealed. */
+export type Intent = 'enhance' | 'transcribe' | 'pitch';
+
 interface DropzoneProps {
-  onFile: (file: File) => void;
+  onFile: (file: File, intent: Intent) => void;
   onRecord: () => void;
   onSpeak: () => void;
   disabled?: boolean;
@@ -32,6 +35,10 @@ export function Dropzone({
    */
   const dragDepth = useRef(0);
 
+  // Remembers which button opened the picker, so the file lands on the
+  // panel the visitor actually wanted rather than the default one.
+  const intentRef = useRef<Intent>('enhance');
+
   const accept = useCallback(
     (file: File | undefined) => {
       if (!file) return;
@@ -42,10 +49,15 @@ export function Dropzone({
         return;
       }
       setRejected(null);
-      onFile(file);
+      onFile(file, intentRef.current);
     },
     [onFile],
   );
+
+  const pick = (intent: Intent) => {
+    intentRef.current = intent;
+    inputRef.current?.click();
+  };
 
   return (
     <>
@@ -79,6 +91,7 @@ export function Dropzone({
           event.preventDefault();
           dragDepth.current = 0;
           setDragging(false);
+          intentRef.current = 'enhance';
           accept(event.dataTransfer.files[0]);
         }}
       >
@@ -96,10 +109,10 @@ export function Dropzone({
             type="button"
             className={styles.primary}
             disabled={disabled}
-            onClick={() => inputRef.current?.click()}
+            onClick={() => pick('enhance')}
           >
             <UploadIcon />
-            Choose a file
+            Clean up a file
           </button>
           {recordingSupported && (
             <button
@@ -116,10 +129,28 @@ export function Dropzone({
             type="button"
             className={styles.secondary}
             disabled={disabled}
+            onClick={() => pick('transcribe')}
+          >
+            <TextIcon />
+            Turn speech into text
+          </button>
+          <button
+            type="button"
+            className={styles.secondary}
+            disabled={disabled}
             onClick={onSpeak}
           >
             <WaveIcon />
             Make speech from text
+          </button>
+          <button
+            type="button"
+            className={styles.secondary}
+            disabled={disabled}
+            onClick={() => pick('pitch')}
+          >
+            <TuneIcon />
+            Correct the pitch
           </button>
         </div>
 

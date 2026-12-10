@@ -1,8 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import styles from './App.module.css';
 import { Autotune } from './components/Autotune';
 import { Controls } from './components/Controls';
-import { Dropzone } from './components/Dropzone';
+import { Dropzone, type Intent } from './components/Dropzone';
 import { ExportBar } from './components/ExportBar';
 import { FileBar } from './components/FileBar';
 import { AlertIcon, LockIcon, WaveIcon } from './components/Icons';
@@ -25,15 +25,29 @@ export default function App() {
   const transcription = useTranscription(session.player);
   const voice = useVoiceStudio();
   const [view, setView] = useState<View>('upload');
+  const [intent, setIntent] = useState<Intent>('enhance');
 
   const loadFile = useCallback(
-    (file: File) => {
+    (file: File, picked: Intent = 'enhance') => {
+      setIntent(picked);
       setView('studio');
       transcription.clear();
       void session.loadFile(file);
     },
     [session, transcription],
   );
+
+  // Reveal whichever panel the visitor asked for. Transcription and pitch
+  // correction live below the fold, which is exactly why nobody found them.
+  useEffect(() => {
+    if (session.status !== 'ready' || intent === 'enhance') return;
+    const id = intent === 'transcribe' ? 'panel-transcribe' : 'panel-pitch';
+    const timer = setTimeout(
+      () => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+      150,
+    );
+    return () => clearTimeout(timer);
+  }, [intent, session.status]);
 
   const startOver = useCallback(() => {
     session.reset();
@@ -152,8 +166,11 @@ export default function App() {
                   onExport={(formatId) => void session.exportAs(formatId)}
                 />
 
-                <Autotune state={session.autotune} disabled={!interactive} />
+                <div id="panel-pitch">
+                  <Autotune state={session.autotune} disabled={!interactive} />
+                </div>
 
+                <div id="panel-transcribe">
                 <Transcribe
                   transcription={transcription}
                   baseName={session.source.name.replace(/\.[^.]+$/, '')}
@@ -161,6 +178,7 @@ export default function App() {
                   disabled={!interactive}
                   onSeek={(seconds) => session.player.seek(seconds)}
                 />
+                </div>
               </>
             )}
           </>

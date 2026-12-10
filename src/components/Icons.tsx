@@ -88,3 +88,16 @@ export const SpinnerIcon = ({ size = 16, className }: IconProps) => (
     <path d="M12 3a9 9 0 1 0 9 9" />
   </svg>
 );
+
+export const TextIcon = ({ size = 16, className }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="M4 7V5h16v2M9 5v14M15 19H9" />
+  </svg>
+);
+
+export const TuneIcon = ({ size = 16, className }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <path d="M4 20V10M4 6V4M12 20v-6M12 10V4M20 20v-4M20 12V4" />
+    <path d="M2 10h4M10 14h4M18 16h4" />
+  </svg>
+);
