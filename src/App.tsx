@@ -91,6 +91,10 @@ export default function App() {
           <span className={styles.brandSub}>noise out, voice up</span>
         </button>
         <div className={styles.headerActions}>
+          <a href="https://gagandeep023.com/directory" className={styles.everything}>
+            <span className={styles.everythingFull}>Everything by Gagan</span>
+            <span className={styles.everythingShort}>Everything</span>
+          </a>
           <span className={styles.privacy}>
             <LockIcon />
             Runs in your browser
@@ -213,14 +217,6 @@ export default function App() {
         <p>
           Nothing is uploaded. Every stage runs on this page, in a worker
           thread, on your own machine.
-        </p>
-        <p>
-          <a
-            href="https://gagandeep023.com/directory"
-            className={styles.everything}
-          >
-            Everything by Gagan
-          </a>
         </p>
       </footer>
     </div>
